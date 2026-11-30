@@ -92,6 +92,13 @@
 
 正文是纯文本小说，不是 Markdown 文档。
 
+盲测、投稿纯文本接口及起点/晋江/盐言等场景交付时，章节标题亦不保留 `#` 前缀。可用以下命令检查或清理：
+
+```bash
+python scripts/check_text.py "{file}" --gate-report --plain-text
+python scripts/normalize_punct.py "{file}" --strip-markdown --check
+```
+
 ### 6. 停顿要有功能
 
 被打断、语意突转、拖长音可使用破折号；省略号可表现迟疑、未说完或沉默。

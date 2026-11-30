@@ -827,13 +827,39 @@ def scan_density(text, non_ws):
     return hits
 
 
-def scan_structure(text):
-    """结构型 advisory 检测：碎句号 / 长段落 / 动作清单 / 复读句 / 截断。
+def _split_body_paragraphs(text):
+    """按空行或单换行切分正文段落，自动剔除首行章节标题。"""
+    lines = text.splitlines()
+    if lines and is_title_line(1, lines[0]):
+        lines = lines[1:]
+    body = "\n".join(lines)
+    blank_paras = [p.strip() for p in re.split(r"\n\s*\n", body) if p.strip()]
+    if len(blank_paras) >= 2:
+        return blank_paras
+    return [ln.strip() for ln in body.splitlines() if ln.strip()]
+
+
+def _char_ngrams(text, n):
+    """返回定长字符 n-gram 集合（长度不足时返回空集）。"""
+    if len(text) < n:
+        return set()
+    return {text[i:i + n] for i in range(len(text) - n + 1)}
+
+
+def _jaccard(a, b):
+    if not a or not b:
+        return 0.0
+    return len(a & b) / len(a | b)
+
+
+def scan_structure(text, max_avg_para=52.0, plain_text=False):
+    """结构型 advisory 检测：碎句号 / 长段落 / 平均段长 / 动作清单 / 复读句 / 末段重复 / Markdown残留 / 截断。
 
     返回 [(rule_id, 标签, 证据说明)]。
     """
     hits = []
     paras = [p for p in re.split(r"\n\s*\n", text) if p.strip()]
+    body_paras = _split_body_paragraphs(text)
 
     # 长段落
     long_paras = [p for p in paras if len(re.sub(r"\s", "", p)) > LONG_PARA_CHARS]
@@ -841,6 +867,19 @@ def scan_structure(text):
         worst = max(len(re.sub(r"\s", "", p)) for p in long_paras)
         hits.append(("long-paragraph", "长段落（建议按镜头断段）",
                      f"{len(long_paras)} 段超 {LONG_PARA_CHARS} 字，最长 {worst} 字"))
+
+    # 竖屏阅读均段长偏高（advisory）
+    if max_avg_para > 0 and len(body_paras) >= 8:
+        total_body_non_ws = sum(len(re.sub(r"\s", "", p)) for p in body_paras)
+        if total_body_non_ws >= 500:
+            avg_para_len = total_body_non_ws / len(body_paras)
+            if avg_para_len > max_avg_para:
+                hits.append((
+                    "dense-paragraphs",
+                    "平均段落偏长（竖屏阅读偏稠密）",
+                    f"正文 {len(body_paras)} 段，均段长 {avg_para_len:.1f} 字"
+                    f"（阈值 >{max_avg_para:.0f} 字；参考：网文长篇 28–42 字、短篇 24–36 字，严肃/文学向按文风锚豁免）",
+                ))
 
     # 碎句号：跨全文的叙述短句连排
     sents = []
@@ -903,6 +942,43 @@ def scan_structure(text):
         preview = s if len(s) <= 30 else s[:27] + "..."
         hits.append(("repeat-sentence", "复读句（同句反复出现）",
                      f"「{preview}」出现 {c} 次（共 {len(repeated)} 句复读）"))
+
+    # 末两段疑似同义重复收尾（advisory）
+    if len(body_paras) >= 3:
+        clean_re = re.compile(r"[\s，,。！？!?；;：:、“”\"‘’'「」『』（）()—…·\-]+")
+        p1 = clean_re.sub("", body_paras[-2])
+        p2 = clean_re.sub("", body_paras[-1])
+        if len(p1) >= 12 and len(p2) >= 12:
+            char_j = _jaccard(set(p1), set(p2))
+            bi_j = _jaccard(_char_ngrams(p1, 2), _char_ngrams(p2, 2))
+            tri_j = _jaccard(_char_ngrams(p1, 3), _char_ngrams(p2, 3))
+            if char_j >= 0.45 or bi_j >= 0.30 or tri_j >= 0.20:
+                hits.append((
+                    "tail-repeat-ending",
+                    "末两段疑似重复收尾",
+                    f"末两段字词重叠偏高（字符 {char_j:.0%} / 二元词 {bi_j:.0%}），检查是否重复写了同义收尾",
+                ))
+
+    # 正文 Markdown 残留（advisory）
+    raw_lines = text.splitlines()
+    start_idx = 0 if (plain_text or not (raw_lines and is_title_line(1, raw_lines[0]))) else 1
+    md_hits = []
+    md_heading_re = re.compile(r"^\s*#{1,6}\s*\S")
+    md_bold_re = re.compile(r"\*\*[^*\n]{1,40}\*\*")
+    md_code_re = re.compile(r"`[^`\n]{1,40}`")
+    for idx in range(start_idx, len(raw_lines)):
+        ln = raw_lines[idx]
+        if md_heading_re.match(ln) or md_bold_re.search(ln) or md_code_re.search(ln):
+            preview = ln.strip()
+            if len(preview) > 28:
+                preview = preview[:25] + "..."
+            md_hits.append((idx + 1, preview))
+    if md_hits:
+        hits.append((
+            "markdown-residue",
+            "正文残留 Markdown 标记",
+            f"命中 {len(md_hits)} 处（如第{md_hits[0][0]}行：{md_hits[0][1]}）；纯文本交付可用 normalize_punct.py --strip-markdown 清理",
+        ))
 
     # 结尾截断
     tail_lines = [ln.strip() for ln in text.splitlines() if ln.strip()]
@@ -1166,7 +1242,7 @@ def deslop_score(text, words, whitelist):
     tag_density = tag_count / kilo
     score_tag = min(100.0, tag_density * 20.0)
 
-    # 5. 平均段落句数（偏离 3-6 句理想区间）
+    # 5. 平均段落句数（偏离 1.5-4.5 句理想区间；兼容竖屏网文短段，避免把 2 句段误判成过短）
     para_sent_counts = []
     for p in paras:
         pn = strip_dialogue(p)
@@ -1174,13 +1250,14 @@ def deslop_score(text, words, whitelist):
         para_sent_counts.append(len(ps))
     if para_sent_counts:
         avg_para_sent = sum(para_sent_counts) / len(para_sent_counts)
-        # 偏离度：3-6 为理想，偏离越远分越高
-        if avg_para_sent < 3:
-            score_sent = min(100.0, (3 - avg_para_sent) * 40.0)
-        elif avg_para_sent > 6:
-            score_sent = min(100.0, (avg_para_sent - 6) * 25.0)
+        if avg_para_sent < 1.2:
+            score_sent = min(100.0, (1.5 - avg_para_sent) * 60.0)
+        elif avg_para_sent > 4.5:
+            score_sent = min(100.0, (avg_para_sent - 4.5) * 25.0)
+        elif avg_para_sent < 1.5:
+            score_sent = max(0.0, (1.5 - avg_para_sent) * 20.0)
         else:
-            score_sent = max(0.0, 20.0 - abs(avg_para_sent - 4.5) * 8.0)
+            score_sent = max(0.0, 12.0 - abs(avg_para_sent - 3.0) * 8.0)
     else:
         avg_para_sent = 0
         score_sent = 50.0
@@ -1244,7 +1321,7 @@ def print_deslop_report(text, words, whitelist):
     print(f"  4. 对话标签密度 : {detail['tag_density']:>5.1f}/100"
           f"  （{detail['raw']['tag_count']} 处，{detail['raw']['tag_per_kilo']}/千字）")
     print(f"  5. 平均段落句数 : {detail['para_sent_dev']:>5.1f}/100"
-          f"  （平均 {detail['raw']['avg_para_sent']} 句/段，理想 3-6）")
+          f"  （平均 {detail['raw']['avg_para_sent']} 句/段，理想 1.5-4.5）")
     print(f"  6. 重复描写密度 : {detail['repeat_density']:>5.1f}/100"
           f"  （{detail['raw']['repeat_count']} 处）")
     print(f"  {'─'*44}")
@@ -1386,14 +1463,15 @@ def print_degradation_report(text, words, whitelist):
     return hits
 
 
-def print_gate_report(text, lines, words, whitelist, non_ws, style_exemptions=None):
+def print_gate_report(text, lines, words, whitelist, non_ws, style_exemptions=None,
+                      max_avg_para=52.0, plain_text=False):
     """输出 7 Gate + 扩充规则检测报告，返回 (统计字典)。"""
     banned_hits, toxic_hits = scan_lines(lines, words, whitelist, style_exemptions)
     gate_c_hits = scan_gate_c(lines)
     blocking_hits = scan_blocking_patterns(lines, style_exemptions)
     trailer_hits = scan_trailer(text)
     density_hits = scan_density(text, non_ws)
-    structure_hits = scan_structure(text)
+    structure_hits = scan_structure(text, max_avg_para=max_avg_para, plain_text=plain_text)
     para_tics_hits = scan_paragraph_tics(text)
     gate_f_hit, gate_f_phrases, ending_type, ending_preview = scan_gate_f(text)
 
@@ -1751,9 +1829,12 @@ def scan_ai_patterns(text, lines=None, words=None, whitelist=None, style_exempti
     struct = scan_structure(text)
     struct_map = {
         "long-paragraph": ("ai-long-paragraph", "长段落"),
+        "dense-paragraphs": ("ai-dense-paragraphs", "平均段落偏长"),
         "period-stutter": ("ai-period-stutter", "碎句号电报体"),
         "action-list-tic": ("ai-action-list", "动作清单"),
         "repeat-sentence": ("ai-repeat-sentence", "复读句"),
+        "tail-repeat-ending": ("ai-tail-repeat-ending", "末两段疑似重复收尾"),
+        "markdown-residue": ("ai-markdown-residue", "正文残留 Markdown 标记"),
         "truncation": ("ai-truncation", "结尾疑似截断"),
     }
     for s in struct:
@@ -2186,6 +2267,10 @@ def main():
                     help="白名单文件路径（每行一个豁免词，# 注释）；设定/禁用词.txt 中 ! 前缀的行也会自动加入")
     ap.add_argument("--fail-on", choices=["blocking", "all"], default="blocking",
                     help="未通过口径：blocking=只计确定性命中（默认）；all=advisory 也计入")
+    ap.add_argument("--max-avg-para", type=float, default=52.0,
+                    help="竖屏均段长 advisory 告警阈值（默认 52.0 字，设为 0 关闭）")
+    ap.add_argument("--plain-text", action="store_true",
+                    help="纯文本交付检查：连同首行标题一起检查残留 Markdown 标记")
     ap.add_argument("--gate-state", action="store_true",
                     help="把本次检查结果写入 追踪/门禁/gate_ch{N}.json（需 --current-chapter 或文件名含章号）")
     ap.add_argument("--verify-prev", action="store_true",
@@ -2326,7 +2411,10 @@ def main():
         failed = True
 
     if args.gate_report:
-        stats = print_gate_report(text, lines, words, whitelist, non_ws, style_exemptions)
+        stats = print_gate_report(
+            text, lines, words, whitelist, non_ws, style_exemptions,
+            max_avg_para=args.max_avg_para, plain_text=args.plain_text,
+        )
         if stats["blocking"]:
             failed = True
         if args.fail_on == "all" and stats["advisory"]:

@@ -88,6 +88,29 @@ def normalize_text(text):
     return text, stats
 
 
+MD_HEADING_LINE_RE = re.compile(r"^[ \t]*#{1,6}[ \t]*(?=\S)")
+MD_BOLD_RE = re.compile(r"\*\*([^*\n]{1,80})\*\*")
+MD_CODE_RE = re.compile(r"`([^`\n]{1,80})`")
+
+
+def strip_markdown_text(text):
+    """剥离纯文本小说正文残留的 Markdown 标记（行首 # 前缀、**粗体**、行内代码）。"""
+    stats = {"md_heading": 0, "md_bold": 0, "md_code": 0}
+    out_lines = []
+    for ln in text.splitlines(keepends=True):
+        new_ln, n_head = MD_HEADING_LINE_RE.subn("", ln, count=1)
+        stats["md_heading"] += n_head
+        out_lines.append(new_ln)
+    text = "".join(out_lines)
+
+    text, n_bold = MD_BOLD_RE.subn(r"\1", text)
+    stats["md_bold"] += n_bold
+
+    text, n_code = MD_CODE_RE.subn(r"\1", text)
+    stats["md_code"] += n_code
+    return text, stats
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):
         try:
@@ -100,6 +123,8 @@ def main():
     ap.add_argument("--check", action="store_true", help="只报告不修改")
     ap.add_argument("--quote-mode", choices=["keep"], default="keep",
                     help="引号处理模式（当前仅 keep：不动引号字符本身）")
+    ap.add_argument("--strip-markdown", action="store_true",
+                    help="清理行首 # 标题前缀、**粗体** 与行内代码标记（默认关闭）")
     args = ap.parse_args()
 
     any_hits = False
@@ -111,7 +136,13 @@ def main():
             print(f"错误：无法读取文件 {path}: {e}", file=sys.stderr)
             return 2
 
-        new_text, stats = normalize_text(text)
+        new_text = text
+        stats = {}
+        if args.strip_markdown:
+            new_text, md_stats = strip_markdown_text(new_text)
+            stats.update(md_stats)
+        new_text, punct_stats = normalize_text(new_text)
+        stats.update(punct_stats)
         total = sum(stats.values())
         name = os.path.basename(path)
         if total == 0:

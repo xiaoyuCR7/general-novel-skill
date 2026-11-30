@@ -574,6 +574,17 @@ class TestSkillContract(unittest.TestCase):
         self.assertIn("image_tool_unavailable", reference_text)
         self.assertIn("不得声称已生成", reference_text)
 
+    def test_drafting_card_is_lightweight_and_routed(self):
+        root = Path(__file__).resolve().parents[2]
+        card = root / "references/craft/drafting-card.md"
+        self.assertTrue(card.is_file())
+        content = card.read_text(encoding="utf-8")
+        self.assertLess(len(content), 5000)
+        for governance_term in ("chapter_transaction", "文风豁免.json", "repair_round"):
+            self.assertNotIn(governance_term, content)
+        skill_text = (root / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("references/craft/drafting-card.md", skill_text)
+
 
 if __name__ == "__main__":
     unittest.main()

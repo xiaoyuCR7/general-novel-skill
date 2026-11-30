@@ -310,5 +310,73 @@ class TestSecondGenerationAdvisories(unittest.TestCase):
         self.assertNotIn("ai-explainer-tone", ids)
 
 
+class TestVerticalRhythmAndPlainText(unittest.TestCase):
+    """竖屏均段长、末两段重复收尾、Markdown 残留与 deslop_score 校准。"""
+
+    def test_dense_paragraphs_advisory(self):
+        long_para = "林澈低头盯着工作台上的怀表，表盘玻璃裂了一道细纹，指针卡在三点零七分，他想起值班员交接单上写着一点四十发现尸体。"
+        dense_text = "\n\n".join([f"{long_para}第{i}次核对。" for i in range(9)])
+        ids_dense = [h[0] for h in check_text.scan_structure(dense_text)]
+        self.assertIn("dense-paragraphs", ids_dense)
+
+        # 短样本（< 8 段）不触发
+        short_sample = "\n\n".join([long_para] * 3)
+        self.assertNotIn("dense-paragraphs", [h[0] for h in check_text.scan_structure(short_sample)])
+
+        # 竖屏短段（≤40字/段，即使总字数 >500）不触发
+        mobile_para = "表盘玻璃裂了一道细纹，指针卡在三点零七分。"
+        mobile_text = "\n\n".join([f"{mobile_para}（{i}）" for i in range(25)])
+        self.assertNotIn("dense-paragraphs", [h[0] for h in check_text.scan_structure(mobile_text)])
+
+    def test_tail_repeat_ending_advisory(self):
+        repeated = (
+            "他在办公室里把桌面收拾干净，关掉了台灯。\n\n"
+            "我在后台把最后一笔转账核销，顺手划掉那道平账横线。\n\n"
+            "手机屏幕暗下去之前，我又把最后一笔转账核销，划掉那道平账横线。"
+        )
+        self.assertIn("tail-repeat-ending", [h[0] for h in check_text.scan_structure(repeated)])
+
+        distinct = (
+            "他在办公室里把桌面收拾干净，关掉了台灯。\n\n"
+            "我在后台把最后一笔转账核销，划掉那道平账横线。\n\n"
+            "门禁红灯突然转绿，蓝雨衣夹着备用总卡推门而入。"
+        )
+        self.assertNotIn("tail-repeat-ending", [h[0] for h in check_text.scan_structure(distinct)])
+
+    def test_markdown_residue_and_plain_text_flag(self):
+        with_body_md = "# 第1章 夜雨\n\n## 小节一\n\n他低头看着**怀表**。"
+        self.assertIn("markdown-residue", [h[0] for h in check_text.scan_structure(with_body_md)])
+
+        title_only = "# 第1章 夜雨\n\n他低头看着怀表。"
+        self.assertNotIn("markdown-residue", [h[0] for h in check_text.scan_structure(title_only)])
+        self.assertIn(
+            "markdown-residue",
+            [h[0] for h in check_text.scan_structure(title_only, plain_text=True)],
+        )
+
+    def test_deslop_score_mobile_short_paragraphs_not_penalized(self):
+        mobile_prose = "\n\n".join([
+            "门禁响了一声。他抬起头。",
+            "蓝雨衣走进来，抖落肩上的水珠。手里捏着一张备用总卡。",
+        ] * 5)
+        detail, _, _ = check_text.deslop_score(mobile_prose, BANNED_WORDS, set())
+        self.assertLessEqual(detail["para_sent_dev"], 20.0)
+
+    def test_normalize_punct_strip_markdown(self):
+        import normalize_punct
+
+        raw = "# 第1章 夜雨\n\n他低头看着**怀表**和`标签`。"
+        # 默认 normalize_text 不改动 Markdown 标记
+        unchanged, _ = normalize_punct.normalize_text(raw)
+        self.assertIn("# 第1章", unchanged)
+        self.assertIn("**怀表**", unchanged)
+
+        stripped, stats = normalize_punct.strip_markdown_text(raw)
+        self.assertEqual(stripped, "第1章 夜雨\n\n他低头看着怀表和标签。")
+        self.assertEqual(stats["md_heading"], 1)
+        self.assertEqual(stats["md_bold"], 1)
+        self.assertEqual(stats["md_code"], 1)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -31,7 +31,7 @@
    威胁、抉择或物证，并写明读者会问的那一句；本章闭合则不要为了钩子加事件。
    交作者确认或修改；未确认不写正文。
    beats 撑不起目标字数时照常输出 `outline_underfilled` 与 `missing_beat_budget`，不注水。
-2. **写草稿**：读 `references/craft/scene-rendering.md`，按其中的“写时预防套路腔”起草。
+2. **写草稿**：先读纯净创作卡 `references/craft/drafting-card.md`（写前 30 秒微逻辑核对、竖屏均段参考 28–42 字、反派利己动机与结尾锐度），同时按 `references/craft/scene-rendering.md` 中的“写时预防套路腔”起草。
    所写是第 1–3 章，或这次试写就是一本书的开头时，同时读 `references/craft/opening.md`，
    按其中的首屏压力、千字异象、三章对峙落笔。作者指定了平台时，再读
    `references/platforms/platform-guide.md` 里该平台的章长与开篇偏好，平台名不代替文风。
@@ -41,10 +41,10 @@
 3. **一次机器自检**（脚本可用时；章节文件放在作者指定的任意目录）：
 
    ```bash
-   python scripts/check_text.py "{chapter}" --gate-report
+   python scripts/check_text.py "{chapter}" --gate-report --plain-text
    ```
 
-   blocking 命中按 `references/craft/anti-ai-style.md` 修一轮并复读；脚本不可用时说明未运行。
+   纯文本交付若残留 `#`/`**`，可用 `python scripts/normalize_punct.py "{chapter}" --strip-markdown --check` 复核（去掉 `--check` 清理）。blocking 命中按 `references/craft/anti-ai-style.md` 修一轮并复读；脚本不可用时说明未运行。
    不写门禁状态、不建 stage、不做追踪。
 4. **交付**：正文 + 三行说明——这是「草稿，未入事务」；机器自检是否运行及结果；
    哪些设定是提案、尚未经作者确认。

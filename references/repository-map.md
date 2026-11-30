@@ -42,7 +42,8 @@ general-novel-skill/
 │   │   ├── evidence-review.md    # 统计分数、图谱证据与评测的判读
 │   │   ├── dashboard-workbench.md  # Dashboard 工作台的浏览与编辑
 │   │   └── book-scaling.md       # 百万字结构展开
-│   ├── craft/                # 通用写作工艺（当前 50 个）
+│   ├── craft/                # 通用写作工艺（当前 51 个）
+│   │   ├── drafting-card.md      # 纯净创作起草卡（零工程治理术语，微逻辑/竖屏段长/灰度张力）
 │   │   ├── iron-law.md           # 七条铁律
 │   │   ├── anti-ai-style.md      # 7 Gate 去AI腔（判定标准）
 │   │   ├── deslop-engineering.md  # 去AI味工程化（机器输出判读+删除优先+两遍式+删改上限+改过头信号）

@@ -187,6 +187,7 @@ checkpoint 覆盖正文、五表、gate/index 的原字节与 absent 状态。
 
 ## Step 4：编排场景并写 pending draft
 
+- **治理与创作解耦**：进入起草正文时，写手视角只聚焦 `references/craft/drafting-card.md`（写前 30 秒微逻辑核对 + 竖屏段长 + 灰度对手 + 结尾锐度）、本章已填章意图与场景单元；事务锁、豁免 JSON、失败码和台账回写已留在 Step 3B/5/7，不在起草时挤占创作注意力。
 - 先按 `references/craft/scene-rendering.md` 把 beats 转为 scene units：逐个写清场景目的、冲突、
   可观察变化、感官锚、人物行动与反应、前后过渡。
 - 大纲是事件授权，不是正文形状。可合并、交错或局部重排 beats，不得一条 beat 机械对应一段，
