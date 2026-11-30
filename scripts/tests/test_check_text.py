@@ -297,6 +297,12 @@ class TestSecondGenerationAdvisories(unittest.TestCase):
         self.assertIn("body-cliche-tic", self.density_ids(text))
         self.assertNotIn("body-cliche-tic", self.density_ids("他深吸一口气。" + self.FILLER))
 
+    def test_tension_adverb_density(self):
+        clustered = "他猛地回头，死死地扣住门栓。灯光骤然熄灭，他下意识后退，瞬间浑身一震，脸色惨白。" + self.FILLER
+        self.assertIn("tension-adverb-tic", self.density_ids(clustered))
+        self.assertIn("ai-tension-adverb", [h[0] for h in check_text.scan_ai_patterns(clustered)])
+        self.assertNotIn("tension-adverb-tic", self.density_ids("他猛地推开门，灯瞬间亮了。" + self.FILLER * 2))
+
     def test_formula_tags_flagged_but_plain_said_is_not(self):
         formula = "\n".join(["“走吧。”他沉声道。", "她淡淡地说：“好。”",
                              "「去。」他冷冷地说道。"] * 3)

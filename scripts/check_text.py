@@ -334,9 +334,17 @@ BODY_CLICHE_PATTERN = re.compile(
     r"指节(?:发白|泛白)|喉结(?:上下)?(?:滚动|滚了滚|动了动)"
     r"|瞳孔(?:骤然|猛地|微微)?(?:骤缩|一缩|微缩|猛缩|收缩)"
     r"|深吸(?:了)?一口气|倒吸(?:了)?一口(?:凉|冷)气|[攥握](?:紧)?(?:了)?拳头|呼吸一滞"
-    r"|心跳漏了一拍|心脏漏跳|眸[色光](?:一沉|微沉|一暗)|眼神一凛|[脊后]背发凉|头皮发麻")
-BODY_CLICHE_MIN_HITS = 4
-BODY_CLICHE_PER_KILO = 2.5
+    r"|心跳漏了一拍|心脏漏跳|眸[色光](?:一沉|微沉|一暗)|眼神一凛|[脊后]背发凉|头皮发麻"
+    r"|冷汗(?:直流|涔涔|顺着)")
+BODY_CLICHE_MIN_HITS = 3
+BODY_CLICHE_PER_KILO = 1.5
+
+# 高压动作副词套词（advisory，密度型）：紧张/惊悚/打斗场景高频 AI 副词扎堆
+TENSION_ADVERB_PATTERN = re.compile(
+    r"猛地|死死(?:地)?|骤然|赫然|瞬间|下意识(?:地)?|浑身一震|脸色(?:大变|骤变|一变|惨白)"
+)
+TENSION_ADVERB_MIN_HITS = 5
+TENSION_ADVERB_PER_KILO = 2.5
 
 # 碎句号（advisory）：连续 ≥N 个叙述短句（每句可见字数 ≤M）无呼吸
 STUTTER_MIN_RUN = 6
@@ -817,6 +825,13 @@ def scan_density(text, non_ws):
         hits.append(("body-cliche-tic", "身体反应套词密度过高（指节发白/瞳孔一缩/深吸一口气…）",
                      f"命中 {len(body)} 处 / {kilo:.1f} 千字（阈值 ≥{BODY_CLICHE_MIN_HITS} 且 "
                      f"≥{BODY_CLICHE_PER_KILO}/千字）；删无功能的或直写，不换另一个身体动作"))
+
+    # 高压动作副词套词
+    tension = TENSION_ADVERB_PATTERN.findall(narration)
+    if len(tension) >= TENSION_ADVERB_MIN_HITS and len(tension) / kilo >= TENSION_ADVERB_PER_KILO:
+        hits.append(("tension-adverb-tic", "高压动作副词套词密度过高（猛地/死死地/骤然/瞬间…）",
+                     f"命中 {len(tension)} 处 / {kilo:.1f} 千字（阈值 ≥{TENSION_ADVERB_MIN_HITS} 且 "
+                     f"≥{TENSION_ADVERB_PER_KILO}/千字）；删去副词改用具体动作与物理后果"))
 
     # 引号强调（对话行豁免）
     qe = 0
@@ -1827,6 +1842,7 @@ def scan_ai_patterns(text, lines=None, words=None, whitelist=None, style_exempti
         "quote-emphasis-tic": ("ai-quote-emphasis", "引号强调滥用"),
         "bare-contrast-tic": ("ai-bare-contrast", "否定对比成片"),
         "body-cliche-tic": ("ai-body-cliche", "身体反应套词密度过高"),
+        "tension-adverb-tic": ("ai-tension-adverb", "高压动作副词套词密度过高"),
         "narrator-gloss-tic": ("ai-narrator-gloss", "叙述者点评密度过高"),
         "one-line-paragraph-tic": ("ai-one-line-paragraph", "一行一段过多"),
     }

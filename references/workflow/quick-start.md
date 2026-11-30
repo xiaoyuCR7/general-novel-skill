@@ -44,7 +44,7 @@
    python scripts/check_text.py "{chapter}" --gate-report --plain-text
    ```
 
-   纯文本交付若残留 `#`/`**`，可用 `python scripts/normalize_punct.py "{chapter}" --strip-markdown --check` 复核（去掉 `--check` 清理）。blocking 命中按 `references/craft/anti-ai-style.md` 修一轮并复读；脚本不可用时说明未运行。
+   同时按 `drafting-card.md` 的「写后 15 秒冷核对」显式重算文中时刻/时长差与物理常识方向，复查背身/盲区 POV 边界。纯文本交付若残留 `#`/`**`，可用 `python scripts/normalize_punct.py "{chapter}" --strip-markdown --check` 复核（去掉 `--check` 清理）。blocking 命中按 `references/craft/anti-ai-style.md` 修一轮并复读；脚本不可用时说明未运行。
    不写门禁状态、不建 stage、不做追踪。
 4. **交付**：正文 + 三行说明——这是「草稿，未入事务」；机器自检是否运行及结果；
    哪些设定是提案、尚未经作者确认。
