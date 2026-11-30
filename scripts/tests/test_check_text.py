@@ -314,7 +314,7 @@ class TestVerticalRhythmAndPlainText(unittest.TestCase):
     """竖屏均段长、末两段重复收尾、Markdown 残留与 deslop_score 校准。"""
 
     def test_dense_paragraphs_advisory(self):
-        long_para = "林澈低头盯着工作台上的怀表，表盘玻璃裂了一道细纹，指针卡在三点零七分，他想起值班员交接单上写着一点四十发现尸体。"
+        long_para = "周砚低头盯着桌上的码头货单，印油盖歪了一角，签收时间卡在四点零五分，他想起刚才仓库值班人把封箱条递过来时说的那句两点一刻卸完货。"
         dense_text = "\n\n".join([f"{long_para}第{i}次核对。" for i in range(9)])
         ids_dense = [h[0] for h in check_text.scan_structure(dense_text)]
         self.assertIn("dense-paragraphs", ids_dense)
@@ -324,30 +324,30 @@ class TestVerticalRhythmAndPlainText(unittest.TestCase):
         self.assertNotIn("dense-paragraphs", [h[0] for h in check_text.scan_structure(short_sample)])
 
         # 竖屏短段（≤40字/段，即使总字数 >500）不触发
-        mobile_para = "表盘玻璃裂了一道细纹，指针卡在三点零七分。"
+        mobile_para = "印油盖歪了一角，签收时间卡在四点零五分。"
         mobile_text = "\n\n".join([f"{mobile_para}（{i}）" for i in range(25)])
         self.assertNotIn("dense-paragraphs", [h[0] for h in check_text.scan_structure(mobile_text)])
 
     def test_tail_repeat_ending_advisory(self):
         repeated = (
             "他在办公室里把桌面收拾干净，关掉了台灯。\n\n"
-            "我在后台把最后一笔转账核销，顺手划掉那道平账横线。\n\n"
-            "手机屏幕暗下去之前，我又把最后一笔转账核销，划掉那道平账横线。"
+            "我在柜台里把最后一笔盘库记录核销，顺手划掉那道对账横线。\n\n"
+            "仓库照明灭掉之前，我又把最后一笔盘库记录核销，划掉那道对账横线。"
         )
         self.assertIn("tail-repeat-ending", [h[0] for h in check_text.scan_structure(repeated)])
 
         distinct = (
             "他在办公室里把桌面收拾干净，关掉了台灯。\n\n"
-            "我在后台把最后一笔转账核销，划掉那道平账横线。\n\n"
-            "门禁红灯突然转绿，蓝雨衣夹着备用总卡推门而入。"
+            "我在柜台里把最后一笔盘库记录核销，划掉那道对账横线。\n\n"
+            "外侧电子锁突然转绿，稽查科长拎着调拨单推门而入。"
         )
         self.assertNotIn("tail-repeat-ending", [h[0] for h in check_text.scan_structure(distinct)])
 
     def test_markdown_residue_and_plain_text_flag(self):
-        with_body_md = "# 第1章 夜雨\n\n## 小节一\n\n他低头看着**怀表**。"
+        with_body_md = "# 第1章 夜雨\n\n## 小节一\n\n他低头看着**货单**。"
         self.assertIn("markdown-residue", [h[0] for h in check_text.scan_structure(with_body_md)])
 
-        title_only = "# 第1章 夜雨\n\n他低头看着怀表。"
+        title_only = "# 第1章 夜雨\n\n他低头看着货单。"
         self.assertNotIn("markdown-residue", [h[0] for h in check_text.scan_structure(title_only)])
         self.assertIn(
             "markdown-residue",
@@ -356,8 +356,8 @@ class TestVerticalRhythmAndPlainText(unittest.TestCase):
 
     def test_deslop_score_mobile_short_paragraphs_not_penalized(self):
         mobile_prose = "\n\n".join([
-            "门禁响了一声。他抬起头。",
-            "蓝雨衣走进来，抖落肩上的水珠。手里捏着一张备用总卡。",
+            "门锁响了一声。他抬起头。",
+            "稽查科长走进来，抖落肩上的雨水。手里捏着一张调拨单。",
         ] * 5)
         detail, _, _ = check_text.deslop_score(mobile_prose, BANNED_WORDS, set())
         self.assertLessEqual(detail["para_sent_dev"], 20.0)
@@ -365,17 +365,39 @@ class TestVerticalRhythmAndPlainText(unittest.TestCase):
     def test_normalize_punct_strip_markdown(self):
         import normalize_punct
 
-        raw = "# 第1章 夜雨\n\n他低头看着**怀表**和`标签`。"
+        raw = "# 第1章 夜雨\n\n他低头看着**货单**和`标签`。"
         # 默认 normalize_text 不改动 Markdown 标记
         unchanged, _ = normalize_punct.normalize_text(raw)
         self.assertIn("# 第1章", unchanged)
-        self.assertIn("**怀表**", unchanged)
+        self.assertIn("**货单**", unchanged)
 
         stripped, stats = normalize_punct.strip_markdown_text(raw)
-        self.assertEqual(stripped, "第1章 夜雨\n\n他低头看着怀表和标签。")
+        self.assertEqual(stripped, "第1章 夜雨\n\n他低头看着货单和标签。")
         self.assertEqual(stats["md_heading"], 1)
         self.assertEqual(stats["md_bold"], 1)
         self.assertEqual(stats["md_code"], 1)
+
+    def test_chinese_numeral_title_line_not_meta_leak(self):
+        self.assertEqual(
+            scan_blocking_patterns(["第一章 夜雨", "雨点打在窗棂上。"]),
+            [],
+        )
+        self.assertEqual(
+            scan_blocking_patterns(["第十二章：孤舟", "船头撞上暗礁。"]),
+            [],
+        )
+        self.assertNotIn(
+            "markdown-residue",
+            [h[0] for h in check_text.scan_structure("第一章 夜雨\n\n雨点打在窗棂上。", plain_text=True)],
+        )
+        self.assertIn(
+            "markdown-residue",
+            [h[0] for h in check_text.scan_structure("# 第一章 夜雨\n\n雨点打在窗棂上。", plain_text=True)],
+        )
+        sentence_hits = scan_blocking_patterns(["第一章里他就死了。", "后面还有正文。"])
+        self.assertTrue(any(h[1] == "meta-leak" and h[0] == 1 for h in sentence_hits))
+        body_hits = scan_blocking_patterns(["第一章 夜雨", "这是第一章埋下的线索。"])
+        self.assertTrue(any(h[1] == "meta-leak" and h[0] == 2 for h in body_hits))
 
 
 if __name__ == "__main__":

@@ -479,11 +479,22 @@ def has_skip_marker(text):
 
 
 def is_title_line(idx, line):
-    """首行且形如 markdown 标题或「第X章 …」视为标题行（工程词豁免）。"""
+    """首行且形如 markdown 标题或「第X章/回/节 …」视为标题行（工程词豁免）。"""
     if idx != 1:
         return False
     s = line.strip()
-    return s.startswith("#") or bool(re.match(r"^第\s*\d+\s*章", s))
+    if s.startswith("#"):
+        return True
+    return (
+        len(s) <= 45
+        and not re.search(r"[。！？]", s)
+        and bool(
+            re.match(
+                r"^第\s*[一二三四五六七八九十百千万两零〇0-9]+\s*[章回节](?:$|[\s：:、·—\-_\u3000])",
+                s,
+            )
+        )
+    )
 
 
 def load_style_exemptions(chapter_path, lines):
