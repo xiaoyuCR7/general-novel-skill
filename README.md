@@ -11,7 +11,7 @@ English version: [README_EN.md](README_EN.md)（英文简介；skill 本体、�
 
 1. **先看手感（没有工程）**  
    「先写一章看看：都市异能，外卖骑手能看见别人头顶的寿命倒计时。」  
-   按 [`references/workflow/quick-start.md`](references/workflow/quick-start.md)：五个问题 → 迷你章纲 → 草稿，做一次机器自检。第 1–3 章同时用 [`references/craft/opening.md`](references/craft/opening.md) 的开篇硬目标（约 300 字进入压力、约 1000 字出现异常、三章内至少一次当面冲突）。交付标「草稿，未入事务」。
+   按 [`references/workflow/quick-start.md`](references/workflow/quick-start.md) 与 [`references/craft/drafting-card.md`](references/craft/drafting-card.md)：五个问题 → 迷你章纲 → 草稿，做一次机器自检。第 1–3 章同时用 [`references/craft/opening.md`](references/craft/opening.md) 的开篇硬目标（约 300 字进入压力、约 1000 字出现异常、三章内至少一次当面冲突）。交付标「草稿，未入事务」。
 2. **正式开书**  
    「开书：男频玄幻，发番茄。」  
    走 [`references/workflow/book-init.md`](references/workflow/book-init.md)。平台章长和开篇偏好见 [`references/platforms/platform-guide.md`](references/platforms/platform-guide.md)。
@@ -26,7 +26,7 @@ English version: [README_EN.md](README_EN.md)（英文简介；skill 本体、�
 - **写着写着吃书**：每章是一次事务，正文与章节摘要、角色状态、伏笔台账、时间线、节奏配额一起提交，
   失败自动回滚；追踪表的每条变更都要附一段能在正文里逐字找到的原文。
 - **一股 AI 味，越改越干**：7 道闸口定位套路句式，按“这句有没有用”判断改不改；
-  同时防住改过头的另一种腔调（碎句、一行一段、成片的身体反应套词、叙述者替读者总结）。
+  同时防住改过头的另一种腔调（碎句、一行一段、密集长段、身体反应与紧绷副词套词、叙述者替读者总结）。
 - **断更之后接不上**：一条命令说清写到第几章、欠什么账、下一章章纲在不在。
 - **大纲被悄悄改写**：章纲不锁定进不了写作流程；锁定后只增不改。
 
@@ -74,7 +74,7 @@ English version: [README_EN.md](README_EN.md)（英文简介；skill 本体、�
 
 - 轻量意图路由、章意图契约、场景渲染、大纲不足时的 `outline_underfilled` 停止协议，以及正文与追踪的事务边界。
 - 本地 Dashboard 的路径隔离、revision 冲突保护、原子保存、备份和可恢复删除。
-- 47 个顶层 Python 脚本、121 份 reference（50 份 craft、31 份 workflow）、24 个 MCP tool；测试收集数由 `skill.json` 与发布契约核对。平台不支持的符号链接测试可能跳过，运行器分别报告通过、失败与跳过。
+- 47 个顶层 Python 脚本、122 份 reference（51 份 craft、31 份 workflow）、24 个 MCP tool；测试收集数由 `skill.json` 与发布契约核对。平台不支持的符号链接测试可能跳过，运行器分别报告通过、失败与跳过。
 - skill 契约、公开版本一致性、工作流闭环和关键文件事务均有确定性校验。
 - 限时场景的时间—行动闭环已验证：只使用合法时间来源，整体至少一项时间证据改变后续取舍、分工、顺序、风险判断或验收；主要耗时分支以授权动作中的过程进展、阻力变化或累计身体/环境反馈中的至少一项呈现窗口消耗。
 
@@ -154,19 +154,19 @@ POST/DELETE 还要求严格同源 Origin 和每次服务启动独立的 `X-Dashb
 
 `scripts/tests/` 是核心脚本与发布契约的测试套件，纯标准库（unittest）。默认 runner 全量运行；收集数由 `skill.json` 与发布契约自动核对，跨平台流水线另做多版本冒烟验证。下列为代表性模块：
 
-- `test_common.py`（36）— common.py 共享工具函数
-- `test_config.py`（14）— config.py 配置常量
-- `test_check_text.py`（23）— check_text.py 7 Gate 闸口
-- `test_novel_flow.py`（16）— novel_flow.py 写作流程编排
+- `test_common.py` — common.py 共享工具函数
+- `test_config.py` — config.py 配置常量
+- `test_check_text.py` — check_text.py 7 Gate 闸口
+- `test_novel_flow.py` — novel_flow.py 写作流程编排
 - `test_context_manager.py` — 上下文预算、关键段落召回及来源核验
 - `test_source_materialize.py` — 原稿字节与会话字符串保真、拒绝覆盖
 - `test_resume.py` — 原生/外稿/空/未知/未完事务的只读分流
 - `test_run_tests.py` — 测试结果的通过、失败与跳过分类
-- `test_static_check.py`（19）— static_check.py 静态代码质量
-- `test_benchmark.py`（16）— benchmark.py 性能基准
-- `test_rhythm_guard.py`（18）— rhythm_guard.py 节奏配额
-- `test_entity_index.py`（16）— entity_index.py 实体索引
-- `test_outline_anchor.py`（16）— outline_anchor.py 大纲锚点
+- `test_static_check.py` — static_check.py 静态代码质量
+- `test_benchmark.py` — benchmark.py 性能基准
+- `test_rhythm_guard.py` — rhythm_guard.py 节奏配额
+- `test_entity_index.py` — entity_index.py 实体索引
+- `test_outline_anchor.py` — outline_anchor.py 大纲锚点
 
 ```bash
 # 运行全部测试
@@ -230,7 +230,7 @@ npx skills add xiaoyuCR7/general-novel-skill -g -a claude-code -y
 
 ### 方式二：安装脚本（离线 / 精简 / TRAE 等客户端）
 
-适用于**无网络**、想要**精简安装**（脚本只复制运行必需的 9 项，剔除 demo/docs/缓存），或使用 **TRAE、Antigravity** 等 npx skills 未明确支持的客户端。脚本会自动检测已安装的 AI 客户端并复制 skill；支持 `--tool` 指定单个平台，或 `--tool all` 安装到所有检测到的平台。
+适用于**无网络**、想要**精简安装**（脚本只复制运行必需的 9 项，剔除 demo/docs/缓存），或使用 **TRAE、Antigravity** 等 npx skills 未明确支持的客户端。脚本支持 `--tool`（PowerShell 为 `-Tool`）指定单个平台，或传 `all` 自动检测并安装到所有已安装客户端。
 
 **Linux/macOS (Bash):**
 ```bash
@@ -253,6 +253,8 @@ bash install.sh --tool all
 | Cursor | `~/.cursor/skills/` | `cp -R general-novel-skill ~/.cursor/skills/` |
 | OpenCode | `~/.opencode/skills/` | `cp -R general-novel-skill ~/.opencode/skills/` |
 | Codex | `~/.codex/skills/` | `cp -R general-novel-skill ~/.codex/skills/` |
+| Gemini CLI | `~/.gemini/skills/` | `cp -R general-novel-skill ~/.gemini/skills/` |
+| Antigravity | `~/.antigravity/skills/` | `cp -R general-novel-skill ~/.antigravity/skills/` |
 
 ### MCP Server 模式（可选增强）
 
