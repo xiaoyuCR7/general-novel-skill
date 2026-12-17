@@ -1,7 +1,7 @@
 {
   "name": "general-novel-skill",
-  "version": "8.2.0",
-  "description": "面向中文小说创作的可恢复创作系统（长篇 + 短篇）：以轻量意图路由、章意图契约、场景渲染内核和原子追踪事务协调开书、续写、修订、分析与发布。支持34题材、多平台适配。",
+  "version": "8.3.0",
+  "description": "面向中文小说创作的可恢复创作系统（长篇 + 短篇）：以轻量意图路由、章意图契约、场景渲染内核和原子追踪事务协调开书、续写、修订、分析与发布。支持38题材、多平台适配。",
   "activation": {
     "patterns": [
       "/general-novel-skill",
@@ -51,7 +51,7 @@
     "enabled": true,
     "entry": "mcp_server/server.py",
     "transport": "stdio",
-    "tools_count": 24
+    "tools_count": 29
   },
   "metadata": {
     "author": "熊小雨",
@@ -59,14 +59,14 @@
     "homepage": "https://github.com/xiaoyuCR7/general-novel-skill",
     "repository": "https://github.com/xiaoyuCR7/general-novel-skill",
     "created": "2026-07-26",
-    "last_reviewed": "2026-10-12",
+    "last_reviewed": "2026-12-17",
     "review_interval_days": 90,
-    "genre_cards_count": 34,
+    "genre_cards_count": 38,
     "scripts_count": 47,
-    "tests_count": 1257,
-    "craft_files_count": 51,
+    "tests_count": 1264,
+    "craft_files_count": 53,
     "workflow_files_count": 31,
-    "reference_files_count": 122
+    "reference_files_count": 128
   },
   "features": {
     "core_contracts": [

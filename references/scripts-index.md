@@ -191,9 +191,7 @@ python scripts/tracking_delta.py apply-summary "{工程外增量.json}" --summar
 关键实体在正文出现、伏笔 ID 已登记，`apply-summary` 用同一份增量生成或替换本章摘要条目。
 它只证明“有出处”，不替代语义自查。
 
-### 11. entity_index.py — BM25 两级语义检索 + 实体索引
-
-（已在上文第 5 节详述）
+### 11. （已并入第 5 节 `entity_index.py`）
 
 ### 12. outline_anchor.py — 大纲锚点动态约束注入
 
@@ -421,4 +419,26 @@ from config import SKILL_VERSION, BOOK_DIRS, TRACKING_FILES, SETTING_FILES
 ```
 
 全局配置常量集中管理：SKILL_VERSION/SKILL_NAME、书籍工程目录结构（BOOK_DIRS）、追踪/设定文件名（TRACKING_FILES/SETTING_FILES）、章节命名格式、BM25 参数等。修改一处即全局生效，避免散落在各脚本中的魔法数字。
+
+### 28. 其余顶层工具脚本一览（补齐 47 个 `scripts/*.py`）
+
+以下脚本各自提供 `--help` 查看参数；核心入口亦可通过根目录命令行入口（见 README）或 `mcp_server/server.py`（29 工具）调用：
+
+- `chapter_transaction.py`：章事务隔离（`prepare` / `validate` / `commit` / `recover`），正文与五表共同入库。
+- `timeline_manager.py`：时间线 5 类冲突检查、`viz` 可视化与卷末 `archive` 归档候选。
+- `author_preferences.py`：工作区作用域作者偏好的显式授权 `query`/`remember`/`replace`/`forget`/`check`（规则见 `workflow/author-preferences.md`）。
+- `dashboard.py`：本地只读/安全编辑工作台（loopback + Origin/Host/Token + revision 乐观锁 + trash 备份）。
+- `entry_mode.py`：章首切入模式与人格推荐/记录（`recommend` / `persona` / `record` / `list` / `check`）。
+- `anti_resolution_guard.py`：速决倾向只读扫描（配合 `anti-resolution` 复核信号）。
+- `adaptive_engine.py`：按书局与历史指标动态调整写作参数建议。
+- `plot_suggest.py`：情节推演与矛盾推进建议生成。
+- `ranking_crawler.py`：榜单采样与缓存读取（联网可选）。
+- `llm_writer.py`：可选 API 直连写作辅助（支持 OpenAI 兼容与 Anthropic Messages 协议）。
+- `logger.py`：结构化运行日志输出模块。
+- `skill_contract.py`：Skill 文档引用可达性、CLI 参数与入口约束静态审计。
+- `skill_eval.py`：Skill 评测案例校验与统计。
+- `skill_packager.py`：精简跨客户端微 Skill 打包器。
+- `static_check.py`：代码与项目静态检查工具。
+- `benchmark.py`：长篇上下文检索与文本性能基准测试。
+- `version_sync.py`：跨文件版本号一致性核对（`--check` 供 CI 阻断）。
 

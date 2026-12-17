@@ -91,8 +91,9 @@ jobs:
 
       - name: 运行单元测试套件
         run: |
+          set -o pipefail
           cd "$GITHUB_WORKSPACE"
-          python scripts/tests/run_tests.py
+          python scripts/tests/run_tests.py | tee "${{ runner.temp }}/test-output.log"
 
       - name: Skill contract audit
         env:
@@ -109,7 +110,7 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: test-failures-py${{ matrix.python-version }}
-          path: scripts/tests/
+          path: ${{ runner.temp }}/test-output.log
           retention-days: 7
 
   # Job 3: 静态代码质量检查
@@ -155,7 +156,12 @@ jobs:
       - name: 检查硬编码路径
         run: |
           echo "=== 硬编码路径检查 ==="
-          grep -rn '/tmp/' scripts/ --include="*.py" | grep -v test_ | grep -v '#.*/tmp/' || echo "✓ 未发现硬编码 /tmp/ 路径"
+          hits=$(grep -rn '/tmp/' scripts/ --include="*.py" | grep -v test_ | grep -v '#.*/tmp/' || true)
+          if [ -n "$hits" ]; then
+            echo "$hits"
+            exit 1
+          fi
+          echo "✓ 未发现硬编码 /tmp/ 路径"
 
   # Job 4: SKILL.md 文档完整性检查
   doc-check:
@@ -182,8 +188,19 @@ jobs:
 
       - name: 检查题材卡索引一致性
         run: |
-          echo "=== 题材卡索引检查 ==="
-          indexed=$(grep -c '|' references/genres/INDEX.md || echo 0)
-          total=$(ls references/genres/*.md | grep -v INDEX | grep -v GENRE | wc -l)
-          echo "索引条目: $indexed"
-          echo "题材卡总数: $total"
+          python - <<'PY'
+          from pathlib import Path
+          import sys
+          genres_dir = Path("references/genres")
+          index_text = (genres_dir / "INDEX.md").read_text(encoding="utf-8")
+          cards = sorted(
+              p.name for p in genres_dir.glob("*.md")
+              if p.name not in {"INDEX.md", "GENRE-PROSE-SPEC.md"}
+          )
+          missing = [c for c in cards if c not in index_text]
+          print(f"题材卡总数: {len(cards)}")
+          if missing:
+              print(f"未登记进 INDEX.md 的题材卡: {missing}", file=sys.stderr)
+              sys.exit(1)
+          print("✓ 所有题材卡均已登记在 INDEX.md")
+          PY

@@ -1,13 +1,25 @@
 # CHANGELOG
 
-## Unreleased (2026-11-16)
+## v8.3.0 (2026-12-17)
+
+- **MCP Server（#1）**：修复 stdio 模式 stdout 污染、HTTP 传输方式与端口绑定，修正 14 个现有 tool 的 CLI 参数拼接并补齐 `novel_chapter_transaction`、`novel_tracking_delta`、`novel_timeline_manager`、`novel_author_preferences`、`novel_source_materialize` 共 29 个工具。
+- **跨平台安装脚本（#2）**：修复 `install.ps1` `Test-Path` 语法、失败退出码判定与 Antigravity 路径；修复 `install.sh` `set -e` 下算术表达式零值退出、Bash 3.2 空数组展开与 `-t` 缺参问题。
+- **Windows / OneDrive 与并发锁（#3）**：`is_link_or_junction()` 放行 OneDrive 云文件重解析标签并拦截真实 symlink/junction；`novel_flow.py` 在 Windows 下改用 Win32 `ctypes` 检测 PID 存活；多脚本统一 UTF-8 stdio。
+- **工艺规则与脚本自洽（#4 / #7 / #8）**：清理工艺文档自相矛盾与 AI 腔示例，纠正 `anti_resolution_guard.py` 钩子词表与 `check_text.py` 单换行分段、`is_whitelisted` 旁路、去重正则与内置白名单；将 `chapter-loop.md` 交付前场景审计移至 Step 7 提交之前，解耦 `SKILL.md` 起草阅读；将全部孤儿工艺文件接入按需路由，新增 `vip-launch-and-retention.md` 与 `audio-and-panel-format.md`。
+- **Dashboard 安全与事务（#5）**：修复前端所有动态 HTML 插值的 XSS 转义；修复文件树 `.as_posix()` 路径分隔符；服务端保存与删除接入 `chapter_transaction.transaction_lock` 及 pending 事务防绕过检查。
+- **打包器、核心脚本与 Agent 模型解耦（#6 / #11 / #13）**：`skill_packager.py` 同步真实 `MICRO_SKILLS` 清单并打包 `references/` 与 `assets/`；修复 `author_preferences.py` 死 PID 锁自动恢复、`quality_score.py` `utf-8-sig` 与成对引号提取、`novel-cli.py` 子命令参数转发、`llm_writer.py` 句柄泄漏与 Anthropic 协议适配；移除 `assets/agents/` 中的虚构模型 ID 改为通用分层标签（T0/T1/T2）。
+- **题材卡与平台文档（#10 / #14）**：补充 19 张偏薄题材卡正文层规范，新增 `wuxia.md`、`qingxiaoshuo-erciyuan.md`、`guize-guaitan.md`、`jiazu-goudao.md`（合计 38 张题材卡），修正都市/平台基线与短篇导语字数范围。
+- **示例库与演示对照（#9）**：修复《看见倒计时的骑手》第1–5章段间空行与单换行密集段落、第1章开篇压力钩子与第15段实测微试验、第2/3/5章时间线算术、文风锚实测基线并重建门禁与实体索引；同步刷新 `demo/deslop-before-after/` 对照数据。
+- **文档契约与 CI（#12 / #13）**：同步 `README.md`、`README_EN.md`、`commands.md`、`session-invariants.md`、`scripts-index.md`、`repository-map.md`、`skill.json` 至 `v8.3.0`；将 `README_EN.md` 与 `mcp_server/README.md` 纳入 `skill_contract.py` 审计；收紧 CI 与跨平台冒烟工作流真实失败判定。
+
+### 2026-11-16
 
 - 第二轮盲评后的正文规则：续写停在发现上时执行「发现即收」，发现之后不写整理段；续写从阻力起手。排除、不在场和能力限制按 `character-consistency.md` 的「排除要闭合」，用一个读者能核对的差异把缝堵上，个数和时长要能重算。开篇补「首句钩子与可测的能力」，金手指第一次出场要有一次能算出结果的小试验，中段不插多年回顾。说书预告（很多年后 / 后来才明白）、空转对照句和含混痕迹写入写时预防；兑现仍指回前文那一件，不靠热搜、来电或新冒出来的信封。章尾钩子、开篇硬目标和低 AI 腔的原规则保留。
 - 开篇：第 1–3 章（含无工程试写）必须读 `opening.md`。新增硬目标：约 300 字内主角进入正在发生的压力，约 1000 字内出现挂在动作或物件上的异常，前三章至少一次当面冲突；番茄/飞卢/起点/晋江只决定这三条有多靠前。附正例与反例。
 - 连载章尾：`scene-rendering.md` 要求 serial 章停在能引出问题的威胁、抉择或物证上，招式直接用 `hooks.md` 的章尾 13 式。closed/finale 仍不造钩子。预告句、景物留白和「才刚刚开始」仍然禁止。
 - 入口：`SKILL.md` 改为路由，共同不变量移到 `workflow/session-invariants.md`。README 开头增加五分钟上手；目录树、能力对照和脚本说明分别移到 `references/repository-map.md` 与 `references/scripts-index.md`，正文未删。
 
-## Unreleased (2026-10-12)
+### 2026-10-12
 
 - `SKILL.md` 新增短篇一节：短篇不建追踪五表、不走章事务与 `resume.py`，以小节大纲为授权，并写明门禁与停止点。导入旧稿的长短篇判定统一按总字数（< 3 万字为短篇），`import-book.md` 不再按单章均长判断。
 - `SKILL.md` 的触发描述改为中文，补齐短篇、导入旧稿、拆文仿写、扫榜等场景；`skill_contract.py` 接受以「用于」开头的中文描述。

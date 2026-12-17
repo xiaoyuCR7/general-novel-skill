@@ -1,9 +1,9 @@
 {
   "chapter": 1,
   "chapter_file": "第001章.md",
-  "chapter_mtime": 1791826193.7100296,
-  "chapter_sha256": "ef4d622e3bbe5ac31cc6f26c388a4be5a5f4769abd1256abc952431ebebce22f",
-  "checked_at": "2026-10-12T13:29:54",
+  "chapter_mtime": 1797510120.8326113,
+  "chapter_sha256": "c41a4b8a7a6c533ead022238591e8092d8f59001327e16a7b9f5cfbc2d12bbf8",
+  "checked_at": "2026-12-17T07:27:22",
   "passed": true,
   "blocking": 0,
   "advisory": 2,
@@ -28,6 +28,6 @@
     "fails": 0,
     "warns": 0,
     "declare": "配额 A，事件 crisis，档位 中",
-    "checked_at": "2026-10-12T13:29:54"
+    "checked_at": "2026-12-17T07:27:22"
   }
 }

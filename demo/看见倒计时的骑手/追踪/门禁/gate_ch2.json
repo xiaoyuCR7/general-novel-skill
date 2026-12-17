@@ -1,13 +1,13 @@
 {
   "chapter": 2,
   "chapter_file": "第002章.md",
-  "chapter_mtime": 1791826195.0635207,
-  "chapter_sha256": "cedb0c5d881f2dfe6aeaf3b37b764df04991dc1c37097ade5a1a3cb4e08add28",
-  "checked_at": "2026-10-12T13:29:55",
+  "chapter_mtime": 1797510358.5532486,
+  "chapter_sha256": "beb9e8c18f013d83ce849698d1b5a33362da37f0c8a82e7b0cdbafb98b1dad45",
+  "checked_at": "2026-12-17T07:27:22",
   "passed": true,
   "blocking": 0,
-  "advisory": 2,
-  "ai_score": 0.4,
+  "advisory": 0,
+  "ai_score": 0.0,
   "categories": {
     "banned_blocking": 0,
     "banned_advisory": 0,
@@ -17,10 +17,10 @@
     "gate_g_meta_refusal": 0,
     "trailer": 0,
     "density_advisory": 0,
-    "structure_advisory": 1,
+    "structure_advisory": 0,
     "para_tics_advisory": 0,
     "gate_f": 0,
-    "degradation_advisory": 1
+    "degradation_advisory": 0
   },
   "style_exemptions": [],
   "rhythm": {
@@ -28,6 +28,6 @@
     "fails": 0,
     "warns": 0,
     "declare": "配额 无，事件 revelation，档位 中",
-    "checked_at": "2026-10-12T13:29:55"
+    "checked_at": "2026-12-17T07:27:22"
   }
 }

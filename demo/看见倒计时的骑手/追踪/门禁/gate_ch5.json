@@ -1,13 +1,13 @@
 {
   "chapter": 5,
   "chapter_file": "第005章.md",
-  "chapter_mtime": 1791826199.7372131,
-  "chapter_sha256": "6ffb47cce6ecd27e2b185490adfa82bb718ce2c15ec5955aab615a691ee81923",
-  "checked_at": "2026-10-12T22:29:33",
+  "chapter_mtime": 1797510143.9810317,
+  "chapter_sha256": "e49232604af3ac6d8f7eae4593a805cfc5c88dbc1527c2c30032c5342488d6c2",
+  "checked_at": "2026-12-17T07:27:23",
   "passed": true,
   "blocking": 0,
   "advisory": 1,
-  "ai_score": 0.5,
+  "ai_score": 0.0,
   "categories": {
     "banned_blocking": 0,
     "banned_advisory": 0,
@@ -17,10 +17,10 @@
     "gate_g_meta_refusal": 0,
     "trailer": 0,
     "density_advisory": 0,
-    "structure_advisory": 1,
+    "structure_advisory": 0,
     "para_tics_advisory": 0,
     "gate_f": 0,
-    "degradation_advisory": 0
+    "degradation_advisory": 1
   },
   "style_exemptions": [],
   "rhythm": {
@@ -28,6 +28,6 @@
     "fails": 0,
     "warns": 0,
     "declare": "配额 无，事件 crisis，档位 中",
-    "checked_at": "2026-10-12T22:29:33"
+    "checked_at": "2026-12-17T07:27:23"
   }
 }

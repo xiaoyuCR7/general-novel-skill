@@ -1,6 +1,6 @@
 # general-novel-skill
 
-写长篇网文与短篇小说的 agent skill（**v8.2.0**）：长篇正文和设定一起提交，追踪表里的每条事实都查得到正文出处；
+写长篇网文与短篇小说的 agent skill（**v8.3.0**）：长篇正文和设定一起提交，追踪表里的每条事实都查得到正文出处；
 短篇走五段式、以情绪和反转收尾。去 AI 味不把好句子改坏。适用于 Claude Code、Codex、Cursor、OpenCode 等支持 skill 的客户端。
 
 English version: [README_EN.md](README_EN.md)（英文简介；skill 本体、参考文档与示例作品均为中文）
@@ -52,7 +52,7 @@ English version: [README_EN.md](README_EN.md)（英文简介；skill 本体、�
 （开头钩子 → 铺垫升级 → 矛盾爆发 → 反转 → 结算收尾），按目标字数分配每段预算。
 
 - **先定情绪再动笔**：意难平 / 甜 / 虐 / 爽 / 恐，情绪与目标平台要匹配（如「虐」配番茄短篇会投错胎）。
-- **人物求立不求全**：每人三个标签（核心欲望 + 阻力 + 反差），不做长篇式完整小传。
+- **人物求立不求全**：每人三个标签（核心欲望 + 行为特征 + 声音特征），不做长篇式完整小传。
 - **结尾句默认交付**：正文写完必点睛，按 [`craft/short-story-ending.md`](references/craft/short-story-ending.md) 写
   点睛句（正文内，≤1 句）/ 彩蛋句 / 碎碎念；铁律是「用动作收尾，不升华」，写总结等于毁掉整篇。
 - **平台适配**：字数区间与爽度基调按平台加载（盐言 / 番茄短篇 / 七猫短篇），不污染长篇主链。
@@ -61,7 +61,7 @@ English version: [README_EN.md](README_EN.md)（英文简介；skill 本体、�
 
 ## 支持范围
 
-核心只装通用写作工艺（工作流 + 模板 + 禁区清单），题材规则（34 题材 + 九件事正文层规范）与平台规则
+核心只装通用写作工艺（工作流 + 模板 + 禁区清单），题材规则（38 题材 + 九件事正文层规范）与平台规则
 （长篇番茄/起点/晋江/飞卢 + 短篇知乎盐言/番茄短篇/七猫短篇）做成可插拔的参考文件，按需加载。
 
 玄幻、修仙、武道、系统等题材按作品内设定创作与审核，允许复生、瞬移、无代价奖励等超现实机制；
@@ -74,7 +74,7 @@ English version: [README_EN.md](README_EN.md)（英文简介；skill 本体、�
 
 - 轻量意图路由、章意图契约、场景渲染、大纲不足时的 `outline_underfilled` 停止协议，以及正文与追踪的事务边界。
 - 本地 Dashboard 的路径隔离、revision 冲突保护、原子保存、备份和可恢复删除。
-- 47 个顶层 Python 脚本、122 份 reference（51 份 craft、31 份 workflow）、24 个 MCP tool；测试收集数由 `skill.json` 与发布契约核对。平台不支持的符号链接测试可能跳过，运行器分别报告通过、失败与跳过。
+- 47 个顶层 Python 脚本、128 份 reference（53 份 craft、31 份 workflow、38 张题材卡）、29 个 MCP tool；测试收集数由 `skill.json` 与发布契约核对。平台不支持的符号链接测试可能跳过，运行器分别报告通过、失败与跳过。
 - skill 契约、公开版本一致性、工作流闭环和关键文件事务均有确定性校验。
 - 限时场景的时间—行动闭环已验证：只使用合法时间来源，整体至少一项时间证据改变后续取舍、分工、顺序、风险判断或验收；主要耗时分支以授权动作中的过程进展、阻力变化或累计身体/环境反馈中的至少一项呈现窗口消耗。
 
@@ -104,9 +104,7 @@ English version: [README_EN.md](README_EN.md)（英文简介；skill 本体、�
    再按 `workflow/book-init.md` 走完定位/契约/人物/**敏感词替换表（与世界观同步建，真实地名/机构/人物 → 全书代称）**/总纲/卷纲/章纲，
    落定读者契约与文风锚。
 2. **写章**：「写第 37 章」→ 按 `workflow/chapter-loop.md` 走（第 1–3 章加 `craft/opening.md`；连载章尾用 `craft/hooks.md`）：
-   先跑 `resume.py` 查欠账 → 读章纲（状态须为「已锁定」，否则 `prepare` 以 `outline_unlocked` 拒绝） → 节奏预检 → 检索上下文（必要时 `entity_index.py query` / `context_manager.py select`） → 写正文 →
-   内容扩充（必要时 `content_expander.py analyze`） → 标点归一化 → 三条机器闸口 → 质量评分（`quality_score.py score`） →
-   自查清单 → 更新追踪五文件 → `tracking_delta.py check` 核对每条变更的正文出处 → 跑 `validate_tracking.py` 复核 → 重建实体索引。
+   先跑 `resume.py` 查欠账 → `chapter_transaction.py prepare` 校验锁纲与边界 → 节奏预检与检索上下文（`entity_index.py query` / `context_manager.py select`） → `craft/drafting-card.md` 起草正文（stage） → 标点归一化 → 机器闸口与 `quality_score.py score` → 在 stage 更新追踪五表并用 `tracking_delta.py check` 核对正文出处 → 交付前场景审计 → `chapter_transaction.py validate` 复核 → 主 Agent 真实语义自查 → `commit --self-review-confirmed` 共同落盘并重建实体索引。
 3. **写短篇**：「写一篇番茄短篇」→ 按 `workflow/short-story-loop.md` 走短篇五段式，
    定稿后**默认加结尾句**（简短，一句顶满），按 `craft/short-story-ending.md` 写点睛句/彩蛋句/碎碎念。
 4. **拆文**：「拆解这本对标书」→ 按 `workflow/deconstruct.md` 走，产出存入 `对标/{书名}/`。
@@ -254,11 +252,11 @@ bash install.sh --tool all
 | OpenCode | `~/.opencode/skills/` | `cp -R general-novel-skill ~/.opencode/skills/` |
 | Codex | `~/.codex/skills/` | `cp -R general-novel-skill ~/.codex/skills/` |
 | Gemini CLI | `~/.gemini/skills/` | `cp -R general-novel-skill ~/.gemini/skills/` |
-| Antigravity | `~/.antigravity/skills/` | `cp -R general-novel-skill ~/.antigravity/skills/` |
+| Antigravity | `~/.gemini/config/skills/` | `cp -R general-novel-skill ~/.gemini/config/skills/` |
 
 ### MCP Server 模式（可选增强）
 
-任何支持 MCP 的客户端都可以通过 MCP Server 调用全部 24 个工具：
+任何支持 MCP 的客户端都可以通过 MCP Server 调用全部 29 个工具：
 
 ```bash
 cd mcp_server
@@ -297,7 +295,7 @@ cp assets/agents/*.md {书籍工程根}/.trae/agents/
 ## provenance
 
 - maintainer: 熊小雨
-- version: 8.2.0
+- version: 8.3.0
 - created: 2026-07-26
-- last_reviewed: 2026-10-12
+- last_reviewed: 2026-12-17
 - review_interval_days: 90
