@@ -62,7 +62,7 @@ def _check_text_args(file_path, min_chars=2000, max_chars=3500, ledger=None,
         args.extend(["--ledger", ledger])
     if current_chapter is not None:
         args.extend(["--current-chapter", str(current_chapter)])
-    if gate_report:
+    if gate_report or max_avg_para is not None:
         args.append("--gate-report")
     if deslop:
         args.append("--deslop")

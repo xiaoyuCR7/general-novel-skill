@@ -224,6 +224,7 @@ class TestCodeRabbitRegressions(unittest.TestCase):
         args = mcp_srv._check_text_args(
             "ch01.md", max_avg_para=42, check_abstract_words=True,
         )
+        self.assertIn("--gate-report", args)
         self.assertIn("--max-avg-para", args)
         self.assertIn("42", args)
         self.assertIn("--check-abstract-words", args)
