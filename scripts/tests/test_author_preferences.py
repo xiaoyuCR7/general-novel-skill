@@ -302,6 +302,12 @@ class AuthorPreferencesTests(unittest.TestCase):
                 # rmdir removes this junction, without recursing into its target.
                 self.area.rmdir()
 
+    def test_stale_dead_pid_lock_recovers_automatically(self):
+        self.area.mkdir(exist_ok=True)
+        (self.area / "author-preferences.lock").write_text('{"pid": 99999999}', encoding="utf-8")
+        receipt = self.remember()
+        self.assertEqual(receipt["revision"], 1)
+
     def test_hard_linked_state_is_rejected(self):
         self.remember()
         alias = self.workspace / "state-alias.json"

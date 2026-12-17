@@ -30,6 +30,11 @@ import re
 import stat
 import sys
 
+_SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPT_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPT_DIR)
+from common import is_link_or_junction  # noqa: E402
+
 CHAPTER_FILE_RE = re.compile(r"第\s*(\d+)\s*章")
 
 
@@ -99,7 +104,7 @@ def check_tracking_sync(book_root, chapter_no):
     if os.path.isfile(summary):
         with open(summary, "r", encoding="utf-8-sig") as f:
             text = f.read()
-        if re.search(rf"第\s*0*{chapter_no}\s*章", text):
+        if re.search(rf"(?m)^(?:#{{1,4}}\s*|\|\s*)?第\s*0*{chapter_no}\s*章(?:\b|[\s：:|])", text):
             notes.append("章节摘要已回写")
         else:
             debts.append(f"章节摘要.md 缺第{chapter_no}章条目：按模板字段补记")
@@ -164,7 +169,7 @@ TRACKING_FILES = {"章节摘要.md", "角色状态.md", "伏笔台账.md", "时�
 
 
 def _is_link(info):
-    return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0) & 0x400)
+    return is_link_or_junction(info)
 
 
 def _tracking_lines(text):

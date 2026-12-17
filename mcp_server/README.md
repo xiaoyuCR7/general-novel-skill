@@ -79,13 +79,13 @@ python server.py --http --port 8000
 }
 ```
 
-## 工具列表（24个）
+## 工具列表（29个）
 
 | 工具名 | 功能 | 只读 | 破坏性 |
 |--------|------|------|--------|
 | `novel_check_text` | 7 Gate质量检查 | 是 | 否 |
-| `novel_style_fingerprint` | 文风指纹提取 | 是 | 否 |
-| `novel_rhythm_guard` | 节奏守卫检查 | 是 | 否 |
+| `novel_style_fingerprint` | 文风指纹提取与比对 | 是 | 否 |
+| `novel_rhythm_guard` | 节奏守卫检查 | 否 | 否 |
 | `novel_deconstruct` | 拆文分析 | 是 | 否 |
 | `novel_outline_anchor` | 大纲锚点管理 | 否 | 否 |
 | `novel_event_matrix` | 事件矩阵管理 | 否 | 否 |
@@ -96,17 +96,22 @@ python server.py --http --port 8000
 | `novel_content_expander` | 智能内容扩充 | 是 | 否 |
 | `novel_context_manager` | 上下文管理 | 是 | 否 |
 | `novel_flow` | 小说流程编排 | 否 | 否 |
-| `novel_quality_score` | 质量评分 | 是 | 否 |
+| `novel_quality_score` | 文本统计观察 | 是 | 否 |
 | `novel_beat_sheet` | Beat Sheet生成 | 否 | 否 |
 | `novel_chapter_synthesizer` | 章节合成 | 否 | 否 |
 | `novel_gate_repair` | 门禁修复 | 是 | 否 |
 | `novel_editorial_manager` | 编辑团队管理 | 否 | 否 |
 | `novel_hooks` | 自动化Hook | 否 | 否 |
-| `novel_rag_retriever` | RAG检索增强 | 是 | 否 |
+| `novel_rag_retriever` | RAG检索增强 | 否 | 否 |
 | `novel_init_book` | 初始化书籍工程 | 否 | 是 |
 | `novel_resume` | 会话恢复 | 是 | 否 |
 | `novel_normalize_punct` | 标点归一化 | 否 | 否 |
 | `novel_validate_tracking` | 追踪文件验证 | 是 | 否 |
+| `novel_chapter_transaction` | 章事务管理 | 否 | 否 |
+| `novel_tracking_delta` | 追踪增量核对 | 否 | 否 |
+| `novel_timeline_manager` | 时间线管理 | 否 | 否 |
+| `novel_author_preferences` | 作者偏好管理 | 否 | 否 |
+| `novel_source_materialize` | 原稿无损落盘 | 否 | 否 |
 
 ## 使用示例
 
@@ -135,8 +140,9 @@ python server.py --http --port 8000
 调用 `novel_style_fingerprint` 提取文风：
 ```json
 {
-  "book_dir": "./我的修仙传",
-  "chapters": "1-5"
+  "action": "extract",
+  "files": ["./我的修仙传/正文/第001章.md", "./我的修仙传/正文/第002章.md"],
+  "output": "./fingerprint.md"
 }
 ```
 

@@ -86,7 +86,7 @@ EMOTION_LIMITATIONS = (
 
 def read_text(path: Path) -> Optional[str]:
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, "r", encoding="utf-8-sig") as f:
             return f.read()
     except (FileNotFoundError, PermissionError, OSError):
         return None
@@ -112,8 +112,9 @@ def split_sentences(text: str) -> List[str]:
 
 
 def extract_dialogue(text: str) -> str:
-    """提取对话内容（引号内）。"""
-    quotes = re.findall(r'[""\u201c\u201d「」『』]([^""\u201c\u201d「」『』]+)[""\u201c\u201d「」『』]', text)
+    """提取对话内容（成对引号内，避免误抓相邻对话之间的叙述）。"""
+    matches = re.findall(r'“([^”]+)”|「([^」]+)」|『([^』]+)』|"([^"]+)"', text)
+    quotes = [next(g for g in m if g) for m in matches if any(m)]
     return "\n".join(quotes)
 
 
@@ -1297,6 +1298,11 @@ def load_json(path: Path) -> Any:
 # =========================================================
 
 def cmd_score(args: argparse.Namespace) -> int:
+    if getattr(args, "threshold", DEFAULT_THRESHOLD) != DEFAULT_THRESHOLD:
+        print(
+            f"提示: --threshold 为兼容保留参数，统计阈值固定为 {DEFAULT_THRESHOLD}",
+            file=sys.stderr,
+        )
     file_path = Path(args.file)
     text = read_text(file_path)
     if text is None:

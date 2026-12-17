@@ -117,7 +117,9 @@ BANNED_WORDS = [
 
 # 内置短语豁免：禁用词作为固定成语/词组的一部分时不是 AI 口癖。
 # 与书籍白名单的短语规则相同：只豁免该短语所在行的对应词命中。
-BUILTIN_PHRASE_WHITELIST = frozenset({"一丝不苟", "一丝不挂", "一丝不乱"})
+BUILTIN_PHRASE_WHITELIST = frozenset({
+    "一丝不苟", "一丝不挂", "一丝不乱", "一丝风", "一丝凉意", "一丝亮光",
+})
 
 # 单字「无」只有作独立否定词时才参与否定排比；「无奈/无数/无论…」等复合词不算。
 _NEG = r"(?:没有|无(?![奈数论法比限聊意疑非须需辜关所能力线敌双上边穷尽常]))"
@@ -252,7 +254,7 @@ FORMULA_PER_KILO = 8.0
 FORMULA_MIN_HITS = 6
 
 # v3.0 段落级微动作复读（段内「了下/了一下」≥3 次）
-MICRO_TIC_PARA_PATTERN = re.compile(r"了(?:[一两三几半])?[下阵圈道声眼口气会]")
+MICRO_TIC_PARA_PATTERN = MICRO_TIC_PATTERN
 MICRO_TIC_PARA_MIN = 3
 
 # v3.0 段落级抽象总结复读（段内关键词 ≥2 个）
@@ -642,7 +644,7 @@ def scan_paragraph_tics(text):
     （工程词泄漏扩展由 scan_blocking_patterns 处理。）
     """
     hits = []
-    paras = [p for p in re.split(r"\n\s*\n", text) if p.strip()]
+    paras = _split_body_paragraphs(text)
 
     # 1. 段落级微动作复读（段内「了下/了一下」≥3 次）
     micro_paras = []
@@ -884,8 +886,8 @@ def scan_structure(text, max_avg_para=52.0, plain_text=False):
     返回 [(rule_id, 标签, 证据说明)]。
     """
     hits = []
-    paras = [p for p in re.split(r"\n\s*\n", text) if p.strip()]
     body_paras = _split_body_paragraphs(text)
+    paras = body_paras
 
     # 长段落
     long_paras = [p for p in paras if len(re.sub(r"\s", "", p)) > LONG_PARA_CHARS]
@@ -1122,10 +1124,6 @@ def gate_dir_for(chapter_path):
     return os.path.join(book_root, "追踪", "门禁")
 
 
-def gate_state_path(chapter_path, chapter_no):
-    return os.path.join(gate_dir_for(chapter_path), f"gate_ch{chapter_no}.json")
-
-
 def write_gate_state(chapter_path, chapter_no, result):
     """把检查结果写入 追踪/门禁/gate_ch{N}.json。rhythm 段由 rhythm_guard 合并。"""
     gdir = gate_dir_for(chapter_path)
@@ -1227,17 +1225,18 @@ def deslop_score(text, words, whitelist):
     lines = text.splitlines()
     narration = strip_dialogue(text)
 
-    # 1. 禁用词密度（叙述域）
+    # 1. 禁用词密度（叙述域，尊重整句/成语白名单）
     banned_count = 0
-    for w in words:
-        if w in whitelist:
-            continue
-        banned_count += narration.count(w)
+    for line in lines:
+        ln = strip_dialogue(line)
+        for w in words:
+            if w in ln and not is_whitelisted(w, line, whitelist):
+                banned_count += ln.count(w)
     banned_density = banned_count / kilo
     score_banned = min(100.0, banned_density * 25.0)
 
     # 2. 连续排比段数
-    paras = [p for p in re.split(r"\n\s*\n", text) if p.strip()]
+    paras = _split_body_paragraphs(text)
     para_flags = []
     for p in paras:
         pn = strip_dialogue(p)
@@ -1398,11 +1397,13 @@ def scan_degradation(text, words, whitelist):
     non_ws_n = narration_len(text)
     lines = text.splitlines()
 
-    # ① 禁用词退化：同一禁用词 >3 次（叙述域）
+    # ① 禁用词退化：同一禁用词 >3 次（叙述域，尊重白名单短语）
     for w in words:
-        if w in whitelist:
-            continue
-        cnt = narration.count(w)
+        cnt = sum(
+            strip_dialogue(line).count(w)
+            for line in lines
+            if w in line and not is_whitelisted(w, line, whitelist)
+        )
         if cnt > 3:
             hits.append(("degradation-banned", f"禁用词退化：「{w}」出现 {cnt} 次",
                          f"同一禁用词 >3 次（叙述域），疑似 AI 反复使用同一词"))
@@ -1430,7 +1431,7 @@ def scan_degradation(text, words, whitelist):
                          f"同一句首模式 ≥4 句连排，句式单调退化"))
 
     # ③ 段落退化：连续 ≥3 段长度差 ≤5 字（AI 排比段落典型特征）
-    paras = [p for p in re.split(r"\n\s*\n", text) if p.strip()]
+    paras = _split_body_paragraphs(text)
     if len(paras) >= 3:
         para_lens = [len(re.sub(r"\s", "", strip_dialogue(p))) for p in paras]
         max_para_run = 0
@@ -1602,10 +1603,13 @@ def print_gate_report(text, lines, words, whitelist, non_ws, style_exemptions=No
 
     # 退化检测
     degradation = []
+    text_lines = text.splitlines()
     for w in words:
-        if w in whitelist:
-            continue
-        cnt = text.count(w)
+        cnt = sum(
+            line.count(w)
+            for line in text_lines
+            if w in line and not is_whitelisted(w, line, whitelist)
+        )
         if cnt > 3:
             degradation.append((w, cnt))
     # v3.1 多维退化检测
@@ -1939,7 +1943,7 @@ def scan_ai_patterns(text, lines=None, words=None, whitelist=None, style_exempti
                 break
 
     # 14. 静态描写过多（advisory）
-    paras = [p for p in re.split(r"\n\s*\n", text) if p.strip()]
+    paras = _split_body_paragraphs(text)
     static_count = 0
     for para in paras:
         para_chars = len(re.sub(r"\s", "", para))
@@ -2035,7 +2039,7 @@ def scan_paragraph_repetition(text):
             "evidence": str,
         }
     """
-    paras = [re.sub(r"\s", "", p) for p in re.split(r"\n\s*\n", text) if p.strip()]
+    paras = [re.sub(r"\s", "", p) for p in _split_body_paragraphs(text)]
     pairs = []
 
     for i in range(len(paras)):

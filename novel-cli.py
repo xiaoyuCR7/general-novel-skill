@@ -93,18 +93,22 @@ def cmd_rhythm(args):
 def cmd_deconstruct(args):
     """拆文分析"""
     if len(args) < 1:
-        print("用法: novel-cli deconstruct <文件路径> [--output <输出目录>]")
+        print("用法: novel-cli deconstruct <stats|structure|rhythm|fingerprint> <文件路径...> [--output <输出文件>]")
         return 1
 
+    if args[0] not in ("stats", "structure", "rhythm", "fingerprint", "-h", "--help"):
+        args = ["stats"] + list(args)
     return run_script("deconstruct", args)
 
 
 def cmd_style(args):
-    """文风指纹提取"""
+    """文风指纹提取与比对"""
     if len(args) < 1:
-        print("用法: novel-cli style <书名目录> [--chapters <范围>]")
+        print("用法: novel-cli style <extract|compare> <文件路径...> [--output <输出文件>]")
         return 1
 
+    if args[0] not in ("extract", "compare", "-h", "--help"):
+        args = ["extract"] + list(args)
     return run_script("style_fingerprint", args)
 
 
@@ -128,8 +132,8 @@ def cmd_graph(args):
 
 def cmd_rag(args):
     """RAG检索"""
-    if len(args) < 1:
-        print("用法: novel-cli rag <build|query|status> <书名目录> [--query <文本>]")
+    if len(args) < 2:
+        print("用法: novel-cli rag <build|query|status> <书名目录> [检索文本] [--top N]")
         return 1
     return run_script("rag_retriever", args)
 
@@ -272,7 +276,7 @@ def cmd_package(args):
 def show_help():
     """显示帮助"""
     print("""
-novel-cli — general-novel-skill 统一命令行入口 v8.2.0
+novel-cli — general-novel-skill 统一命令行入口 v8.3.0
 
 用法:
     python novel-cli.py <命令> [参数]
@@ -297,13 +301,13 @@ novel-cli — general-novel-skill 统一命令行入口 v8.2.0
                     novel-cli rhythm "正文/第001章.md" --quota "追踪/节奏配额.md"
 
     deconstruct   拆文分析
-                    novel-cli deconstruct "对标书.txt" --output "对标/书名"
+                    novel-cli deconstruct stats "对标书.txt" --output "对标/分析.md"
 
-    style         文风指纹提取
-                    novel-cli style "书名目录" --chapters 1-5
+    style         文风指纹提取与比对
+                    novel-cli style extract "正文/第001章.md" "正文/第002章.md" --output "文风指纹.md"
 
     outline       大纲锚点管理
-                    novel-cli outline init "书名目录"
+                    novel-cli outline init "书名目录" --total 100 --volumes 3
                     novel-cli outline inject "书名目录" --chapter 5
 
     graph         知识图谱管理
@@ -312,7 +316,13 @@ novel-cli — general-novel-skill 统一命令行入口 v8.2.0
 
     rag           RAG检索
                     novel-cli rag build "书名目录"
-                    novel-cli rag query "书名目录" --query "主角能力"
+                    novel-cli rag query "书名目录" "主角能力" --top 4
+
+    plot-suggest  基于记忆的情节建议
+                    novel-cli plot-suggest "书名目录" --chapter 5
+
+    timeline      章节时间线管理
+                    novel-cli timeline check "书名目录" --chapter 5
 
     beat          Beat Sheet生成
                     novel-cli beat generate "书名目录" --chapter 5
@@ -426,6 +436,11 @@ COMMANDS = {
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, OSError):
+            pass
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help", "help"):
         show_help()
         sys.exit(0)

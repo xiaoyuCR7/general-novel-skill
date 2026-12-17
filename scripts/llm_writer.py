@@ -24,6 +24,7 @@ import re
 import sys
 import urllib.request
 import urllib.error
+import urllib.parse
 from pathlib import Path
 
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -44,18 +45,21 @@ def _read_context(book_root, chapter_num):
 
     outline_path = os.path.join(book_root, "大纲", f"章纲_第{chapter_num:03d}章.md")
     if os.path.isfile(outline_path):
-        context["章纲"] = open(outline_path, "r", encoding="utf-8-sig").read()[:3000]
+        with open(outline_path, "r", encoding="utf-8-sig") as f:
+            context["章纲"] = f.read()[:3000]
 
     summary_path = os.path.join(book_root, "追踪", "章节摘要.md")
     if os.path.isfile(summary_path):
-        context["摘要"] = open(summary_path, "r", encoding="utf-8-sig").read()[-4000:]
+        with open(summary_path, "r", encoding="utf-8-sig") as f:
+            context["摘要"] = f.read()[-4000:]
 
     chars_dir = os.path.join(book_root, "设定", "角色")
     if os.path.isdir(chars_dir):
-        for f in sorted(os.listdir(chars_dir))[:5]:
-            if f.endswith(".md"):
-                char_text = open(os.path.join(chars_dir, f), "r", encoding="utf-8-sig").read()[:500]
-                context["人物卡"].append(f"{f[:-3]}: {char_text}")
+        for fname in sorted(os.listdir(chars_dir))[:5]:
+            if fname.endswith(".md"):
+                with open(os.path.join(chars_dir, fname), "r", encoding="utf-8-sig") as f:
+                    char_text = f.read()[:500]
+                context["人物卡"].append(f"{fname[:-3]}: {char_text}")
 
     return context
 
@@ -111,29 +115,61 @@ def cmd_write(book_root, args):
         print("错误：未配置 API Key。设置环境变量或创建 .lns_config.yaml", file=sys.stderr)
         return 1
 
-    # 构建 API 请求（支持 OpenAI 兼容格式）
-    api_url = llm_config.get("base_url") or "https://api.openai.com/v1/chat/completions"
+    provider = str(llm_config.get("provider", "")).lower()
     model = llm_config.get("model", "gpt-4")
+    max_tokens = getattr(args, "max_tokens", 4000) or 4000
+    system_prompt = "你是专业网文作者，擅长中文长篇创作。"
 
-    body = json.dumps({
-        "model": model,
-        "messages": [
-            {"role": "system", "content": "你是专业网文作者，擅长中文长篇创作。"},
-            {"role": "user", "content": prompt}
-        ],
-        "max_tokens": getattr(args, 'max_tokens', 4000) or 4000,
-        "temperature": 0.8,
-    }).encode("utf-8")
+    openai_compatible = {"openai", "deepseek", "qwen", "moonshot", "zhipu", "custom"}
+    if provider == "anthropic":
+        api_url = llm_config.get("base_url") or "https://api.anthropic.com/v1/messages"
+        headers = {
+            "Content-Type": "application/json",
+            "x-api-key": api_key,
+            "anthropic-version": "2023-06-01",
+        }
+        payload = {
+            "model": model,
+            "system": system_prompt,
+            "messages": [{"role": "user", "content": prompt}],
+            "max_tokens": max_tokens,
+            "temperature": 0.8,
+        }
+    elif provider in openai_compatible:
+        api_url = llm_config.get("base_url") or "https://api.openai.com/v1/chat/completions"
+        headers = {
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+        }
+        payload = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": prompt},
+            ],
+            "max_tokens": max_tokens,
+            "temperature": 0.8,
+        }
+    else:
+        raise ValueError(f"不支持直接 HTTP 调用的 provider: {provider}（仅支持 anthropic 及 OpenAI 兼容接口）")
 
-    req = urllib.request.Request(api_url, data=body, headers={
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {api_key}",
-    })
+    parsed = urllib.parse.urlparse(api_url)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError(f"非法的 API base_url（仅允许 http/https）: {api_url}")
+
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(api_url, data=body, headers=headers)
 
     try:
         with urllib.request.urlopen(req, timeout=120) as resp:
             result = json.loads(resp.read().decode("utf-8"))
-        content = result["choices"][0]["message"]["content"]
+        if provider == "anthropic":
+            content = "".join(
+                block.get("text", "") for block in result.get("content", [])
+                if isinstance(block, dict) and block.get("type") == "text"
+            )
+        else:
+            content = result["choices"][0]["message"]["content"]
 
         if args.output:
             os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)

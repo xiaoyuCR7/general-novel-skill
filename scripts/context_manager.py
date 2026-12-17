@@ -40,7 +40,7 @@ import time
 from pathlib import Path, PureWindowsPath
 from typing import Any, Dict, List, Optional, Tuple
 
-from common import SUMMARY_FIELD_NAMES, extract_summary_fields
+from common import SUMMARY_FIELD_NAMES, extract_summary_fields, is_link_or_junction
 
 # =========================================================
 # 从 config.py 导入（带 fallback）
@@ -373,7 +373,7 @@ def _safe_source_path(book_dir: Path, relative: str) -> Path:
             info = current.lstat()
         except FileNotFoundError:
             continue
-        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+        if is_link_or_junction(info):
             raise ValueError("linked_source_path")
         if current != target and not stat.S_ISDIR(info.st_mode):
             raise ValueError("non_directory_source_parent")
@@ -385,7 +385,7 @@ def _is_link_path(path) -> bool:
         info = os.lstat(path)
     except (OSError, TypeError, ValueError):
         return False
-    return stat.S_ISLNK(info.st_mode) or bool(getattr(info, "st_file_attributes", 0) & 0x400)
+    return is_link_or_junction(info)
 
 
 class _ContextReader:

@@ -45,6 +45,7 @@ if str(_SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_DIR))
 
 import common
+import chapter_transaction
 
 DEFAULT_PORT = 8765
 DEFAULT_HOST = "127.0.0.1"
@@ -184,25 +185,29 @@ def atomic_save(
         raise EditableFileError("content 必须是字符串")
     encoded_content = _utf8_bytes(content, "content")
     root = Path(book_dir).resolve()
-    target = resolve_editable_path(root, rel_path)
-    current = target.read_bytes() if target.exists() else b""
-    if revision_for(current) != expected_revision:
-        raise FileConflictError("文件已被外部修改")
+    resolve_editable_path(root, rel_path)
+    with chapter_transaction.transaction_lock(root):
+        if chapter_transaction.pending_transaction(root):
+            raise FileConflictError("存在未完成的章事务，请先提交或恢复后再编辑")
+        target = resolve_editable_path(root, rel_path)
+        current = target.read_bytes() if target.exists() else b""
+        if revision_for(current) != expected_revision:
+            raise FileConflictError("文件已被外部修改")
 
-    target.parent.mkdir(parents=True, exist_ok=True)
-    backup: Optional[Path] = None
-    if target.exists():
-        backup = target.with_name(f".{target.name}.dashboard-backup")
-        _atomic_write_bytes(backup, current)
-        try:
-            shutil.copystat(str(target), str(backup), follow_symlinks=False)
-        except OSError:
-            pass
+        target.parent.mkdir(parents=True, exist_ok=True)
+        backup: Optional[Path] = None
+        if target.exists():
+            backup = target.with_name(f".{target.name}.dashboard-backup")
+            _atomic_write_bytes(backup, current)
+            try:
+                shutil.copystat(str(target), str(backup), follow_symlinks=False)
+            except OSError:
+                pass
 
-    _atomic_write_bytes(target, encoded_content, expected_revision)
-    result = file_snapshot(root, rel_path)
-    result["backup"] = str(backup) if backup is not None else None
-    return result
+        _atomic_write_bytes(target, encoded_content, expected_revision)
+        result = file_snapshot(root, rel_path)
+        result["backup"] = str(backup) if backup is not None else None
+        return result
 
 
 def _trash_directory(root: Path) -> Path:
@@ -228,30 +233,34 @@ def recoverable_delete(
 ) -> Dict[str, Any]:
     """校验 revision 后把文件移动到书籍工程内的回收目录。"""
     root = Path(book_dir).resolve()
-    target = resolve_editable_path(root, rel_path)
-    if not target.exists():
-        raise EditableFileError("文件不存在")
-    current = target.read_bytes()
-    if revision_for(current) != expected_revision:
-        raise FileConflictError("文件已被外部修改")
+    resolve_editable_path(root, rel_path)
+    with chapter_transaction.transaction_lock(root):
+        if chapter_transaction.pending_transaction(root):
+            raise FileConflictError("存在未完成的章事务，请先提交或恢复后再删除")
+        target = resolve_editable_path(root, rel_path)
+        if not target.exists():
+            raise EditableFileError("文件不存在")
+        current = target.read_bytes()
+        if revision_for(current) != expected_revision:
+            raise FileConflictError("文件已被外部修改")
 
-    trash_dir = _trash_directory(root)
-    timestamp = time.strftime("%Y%m%d-%H%M%S")
-    while True:
-        suffix = uuid.uuid4().hex[:8]
-        trash = trash_dir / f"{timestamp}-{suffix}-{target.name}"
-        if not trash.exists() and not trash.is_symlink():
-            break
-    latest = target.read_bytes() if target.exists() else b""
-    if revision_for(latest) != expected_revision:
-        raise FileConflictError("文件已被外部修改")
-    os.replace(str(target), str(trash))
-    return {
-        "ok": True,
-        "path": target.relative_to(root).as_posix(),
-        "trash_path": str(trash),
-        "revision": revision_for(current),
-    }
+        trash_dir = _trash_directory(root)
+        timestamp = time.strftime("%Y%m%d-%H%M%S")
+        while True:
+            suffix = uuid.uuid4().hex[:8]
+            trash = trash_dir / f"{timestamp}-{suffix}-{target.name}"
+            if not trash.exists() and not trash.is_symlink():
+                break
+        latest = target.read_bytes() if target.exists() else b""
+        if revision_for(latest) != expected_revision:
+            raise FileConflictError("文件已被外部修改")
+        os.replace(str(target), str(trash))
+        return {
+            "ok": True,
+            "path": target.relative_to(root).as_posix(),
+            "trash_path": str(trash),
+            "revision": revision_for(current),
+        }
 
 
 # =============================================================================
@@ -414,7 +423,7 @@ def _collect_file_tree(book_dir: Path) -> Dict[str, Any]:
             for child in sorted(d.iterdir()):
                 item = {
                     "name": child.name,
-                    "path": str(child.relative_to(book_dir)),
+                    "path": child.relative_to(book_dir).as_posix(),
                     "type": "dir" if child.is_dir() else "file",
                 }
                 if child.is_dir():
@@ -718,6 +727,7 @@ th{color:#e94560}
 <div id="app">加载中...</div>
 <script>
 async function api(path){const r=await fetch(path);return r.json()}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
 async function render(){
 const app=document.getElementById('app');
 const s=await api('/api/status');
@@ -732,8 +742,8 @@ app.innerHTML=
 const chs=await api('/api/chapters');
 const rows=chs.slice().reverse().slice(0,20).map(c=>
   '<tr>'+
-    '<td>第'+c.chapter+'章</td>'+
-    '<td>'+c.title+'</td>'+
+    '<td>第'+escapeHtml(c.chapter)+'章</td>'+
+    '<td>'+escapeHtml(c.title)+'</td>'+
     '<td>'+c.chars+'字</td>'+
     '<td>'+(c.ai_score!=null?c.ai_score.toFixed(1)+'分':'<span class="loading">未评分</span>')+'</td>'+
     '<td>'+(c.gate_passed===true?'<span class="pass">✅通过</span>':c.gate_passed===false?'<span class="fail">❌未通过</span>':'<span class="loading">未检查</span>')+'</td>'+

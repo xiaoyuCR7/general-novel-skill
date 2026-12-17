@@ -405,6 +405,27 @@ class TestVerticalRhythmAndPlainText(unittest.TestCase):
         body_hits = scan_blocking_patterns(["第一章 夜雨", "这是第一章埋下的线索。"])
         self.assertTrue(any(h[1] == "meta-leak" and h[0] == 2 for h in body_hits))
 
+    def test_builtin_phrase_whitelist_consistent_across_deslop_and_degradation(self):
+        lines = ["他做事一向一丝不苟，从不马虎。"] * 5
+        text = "\n".join(lines)
+        banned, _ = scan_lines(lines, BANNED_WORDS)
+        self.assertEqual(banned, [])
+        detail, _, _ = check_text.deslop_score(text, BANNED_WORDS, set())
+        self.assertEqual(detail["banned_density"], 0.0)
+        deg = check_text.scan_degradation(text, BANNED_WORDS, set())
+        self.assertFalse(any(h[0] == "degradation-banned" for h in deg))
+
+    def test_single_newline_paragraphs_not_flagged_as_long_paragraph(self):
+        paras = [
+            f"第{i}段陈默踩着积水拐过街角，指节叩响铁门。"
+            for i in range(1, 16)
+        ]
+        text = "第1章 雨夜\n" + "\n".join(paras)
+        hits = check_text.scan_structure(text)
+        rule_ids = [h[0] for h in hits]
+        self.assertNotIn("long-paragraph", rule_ids)
+        self.assertNotIn("dense-paragraphs", rule_ids)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

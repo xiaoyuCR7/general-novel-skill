@@ -128,9 +128,9 @@ def _make_growth_spike_text():
 
 
 def _make_hook_strong_text():
-    """构造一个有强钩子结尾的文本。"""
-    body = "林辰缓缓睁开眼，感受着体内澎湃的力量。" * 20
-    ending = "\n然而他还不知道，一场更大的风暴正在悄然逼近，这才刚刚开始。"
+    """构造一个有具象强钩子结尾的文本。"""
+    body = "他核对完桌上的交接单，把钥匙收进衣袋。" * 20
+    ending = "\n仓库外侧电子锁响了一声。提着调拨单推门进来的，竟是半小时前签字放他独自值班的稽查科长。"
     return body + ending
 
 
@@ -509,13 +509,20 @@ class TestHookDetection(unittest.TestCase):
     def test_hook_only_in_end_window(self):
         """开头的钩子不算（只检查章末窗口）。"""
         # 构造足够长的文本，确保开头钩子不在 500 字章末窗口内
-        hook_at_start = "然而他还不知道，一场风暴正在逼近。"
+        hook_at_start = "门锁响了一声，提着调拨单推门进来的竟是稽查科长。"
         long_body = "他走在路上，看着周围的风景。" * 100  # 约 1600 字
         text = hook_at_start + long_body
         hooks = detect_hooks(text)
         # 钩子在开头（距离结尾 > 500 字），不应被检测到
         total = len(hooks["strong"]) + len(hooks["medium"]) + len(hooks["weak"])
         self.assertEqual(total, 0)
+
+    def test_ai_trailer_cliches_are_not_rewarded_as_hooks(self):
+        """check_text 禁用的预告腔/上帝剧透不得被当成强钩子。"""
+        body = "他锁上门，走下楼梯。" * 40
+        cliche = body + "\n然而他不知道的是，一场更大的风暴正要开始，一切才刚刚开始。"
+        hooks = detect_hooks(cliche)
+        self.assertEqual(hooks["strong"], [])
 
 
 # ============================================================

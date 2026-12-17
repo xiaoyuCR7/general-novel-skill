@@ -579,6 +579,22 @@ class DashboardFrontendContractTests(unittest.TestCase):
             with self.subTest(fragment=fragment):
                 self.assertIn(fragment, readme)
 
+    def test_file_tree_returns_posix_paths_and_pending_txn_blocks_save(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "设定").mkdir()
+            (root / "设定" / "世界观.md").write_text("初始", encoding="utf-8")
+            tree = dashboard._collect_file_tree(root)
+            paths = [c["path"] for d in tree["dirs"] for c in d.get("children", [])]
+            self.assertIn("设定/世界观.md", paths)
+            (root / "追踪" / ".chapter-transactions" / "current").mkdir(parents=True)
+            (root / "追踪" / ".chapter-transactions" / "current" / "journal.json").write_text('{"status":"staged"}', encoding="utf-8")
+            snap = file_snapshot(root, "设定/世界观.md")
+            with self.assertRaises(FileConflictError):
+                atomic_save(root, "设定/世界观.md", "新内容", snap["revision"])
+            with self.assertRaises(FileConflictError):
+                recoverable_delete(root, "设定/世界观.md", snap["revision"])
+
 
 if __name__ == "__main__":
     unittest.main()

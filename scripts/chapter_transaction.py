@@ -29,6 +29,9 @@ TERMINAL = {"committed", "recovered"}
 JOURNAL_SCHEMA_VERSION = 1
 ARCHIVE_RETENTION = 3
 SCRIPTS = Path(__file__).resolve().parent
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
+from common import is_link_or_junction, reconfigure_utf8_stdio  # noqa: E402
 
 
 class TransactionError(RuntimeError):
@@ -240,7 +243,7 @@ def _save(book, journal):
 
 def _reparse_or_link(path):
     info = os.lstat(path)
-    return path.is_symlink() or bool(getattr(info, "st_file_attributes", 0) & 0x400)
+    return path.is_symlink() or is_link_or_junction(info)
 
 
 def _prune_archives(book):
@@ -488,6 +491,7 @@ def commit(book, self_review_confirmed=False):
 
 
 def main(argv=None):
+    reconfigure_utf8_stdio()
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     prep = sub.add_parser("prepare")
