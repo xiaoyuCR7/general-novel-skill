@@ -356,7 +356,7 @@ python scripts/check_text.py "正文/第XXX章.md" --min-chars 3000 --max-chars 
 ```text
 参考阈值（与 check_text.py / drafting-card.md 对齐）：
 - 竖屏网文均段参考：28–42 字（短篇 24–36 字）
-- check_text.py 默认告警线：均段 > 52 字触发 dense-paragraphs（可用 --max-avg-para 按文风锚调整）
+- check_text.py 默认告警线：均段 > 52 字触发 dense-paragraphs（长篇默认 52；短篇统一使用 `--max-avg-para 42 --plain-text`，其他文风锚按需调整）
 - 单段上限：常规网文避免 55 字以上的稠密块；完整推理/严肃向按文风锚例外
 ```
 

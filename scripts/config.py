@@ -15,7 +15,7 @@ import os
 # Skill 版本
 # =============================================================================
 
-SKILL_VERSION = "8.3.0"
+SKILL_VERSION = "9.0.0"
 SKILL_NAME = "general-novel-skill"
 
 

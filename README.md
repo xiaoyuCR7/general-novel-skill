@@ -1,6 +1,6 @@
 # general-novel-skill
 
-写长篇网文与短篇小说的 agent skill（**v8.3.0**）：长篇正文和设定一起提交，追踪表里的每条事实都查得到正文出处；
+写长篇网文与短篇小说的 agent skill（**v9.0.0**）：长篇正文和设定一起提交，追踪表里的每条事实都查得到正文出处；
 短篇走五段式、以情绪和反转收尾。去 AI 味不把好句子改坏。适用于 Claude Code、Codex、Cursor、OpenCode 等支持 skill 的客户端。
 
 English version: [README_EN.md](README_EN.md)（英文简介；skill 本体、参考文档与示例作品均为中文）
@@ -295,7 +295,7 @@ cp assets/agents/*.md {书籍工程根}/.trae/agents/
 ## provenance
 
 - maintainer: 熊小雨
-- version: 8.3.0
+- version: 9.0.0
 - created: 2026-07-26
 - last_reviewed: 2026-12-17
 - review_interval_days: 90

@@ -1,6 +1,6 @@
 # general-novel-skill
 
-An agent skill (**v8.3.0**) for writing Chinese web fiction — both **long-form serials and complete short stories**.
+An agent skill (**v9.0.0**) for writing Chinese web fiction — both **long-form serials and complete short stories**.
 For serials, prose and story state are committed together and every tracked fact must cite the chapter
 it came from. Short stories follow a five-beat structure built around one emotion, one reversal and one
 payoff. The de-slop pass is built to leave good sentences alone. Works with Claude Code, Codex, Cursor,
