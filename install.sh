@@ -72,7 +72,7 @@ get_skill_dir() {
             echo "$HOME/.gemini/skills"
             ;;
         antigravity)
-            echo "$HOME/.antigravity/skills"
+            echo "$HOME/.gemini/config/skills"
             ;;
         *)
             log_error "未知工具: $tool"
@@ -136,8 +136,8 @@ detect_installed_tools() {
     [ -d "$HOME/.codex" ] && tools+=("codex")
     [ -d "$HOME/.opencode" ] && tools+=("opencode")
     [ -d "$HOME/.gemini" ] && tools+=("gemini-cli")
-    [ -d "$HOME/.antigravity" ] && tools+=("antigravity")
-    echo "${tools[@]}"
+    { [ -d "$HOME/.gemini/config" ] || [ -d "$HOME/.gemini/antigravity" ]; } && tools+=("antigravity")
+    echo "${tools[@]+"${tools[@]}"}"
 }
 
 # 主函数
@@ -148,6 +148,11 @@ main() {
     while [[ $# -gt 0 ]]; do
         case "$1" in
             -t|--tool)
+                if [[ $# -lt 2 || -z "${2:-}" ]]; then
+                    log_error "--tool 需要参数值"
+                    usage
+                    exit 1
+                fi
                 TOOL="$2"
                 shift 2
                 ;;
@@ -199,9 +204,9 @@ main() {
         local failed=0
         for t in $detected; do
             if install_skill "$t"; then
-                ((success++))
+                success=$((success + 1))
             else
-                ((failed++))
+                failed=$((failed + 1))
             fi
         done
 

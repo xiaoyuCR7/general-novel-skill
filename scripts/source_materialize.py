@@ -17,6 +17,11 @@ import stat
 import sys
 import tempfile
 
+_SCRIPT_DIR = Path(__file__).resolve().parent
+if str(_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_DIR))
+from common import is_link_or_junction  # noqa: E402
+
 
 def _safe_path(path):
     path = Path(os.path.abspath(os.fspath(path)))
@@ -25,7 +30,7 @@ def _safe_path(path):
             info = part.lstat()
         except FileNotFoundError:
             continue
-        if stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0) & 0x400:
+        if is_link_or_junction(info):
             message = "unsafe link/reparse point: " + str(part)
             if part != path:
                 # An ancestor link is often the author's own layout (macOS /tmp

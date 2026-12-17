@@ -1,7 +1,7 @@
 ---
 name: consistency-reviewer
 description: 连载核实官。核查章节正文与设定/追踪文件的事实冲突、伏笔断线、角色属性一致性，输出 S1-S4 分级报告。与反AI编辑并行调用。
-recommended_model: claude-haiku-5-5
+recommended_model: T2
 model_tier: T2
 ---
 

@@ -404,8 +404,9 @@ def _audit_command(root, document, script, arguments):
 
 def _audit_reachable(root):
     seen, errors, pending = set(), [], ["SKILL.md"]
-    if (root / "README.md").is_file():
-        pending.append("README.md")
+    for extra in ("README.md", "README_EN.md", "mcp_server/README.md"):
+        if (root / extra).is_file():
+            pending.append(extra)
     while pending:
         relative = pending.pop()
         if relative in seen:
@@ -468,6 +469,11 @@ def audit_skill(root: Path) -> AuditReport:
 
 def main(argv: Optional[List[str]] = None) -> int:
     """Run the skill audit for an optional root directory."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, OSError):
+            pass
     arguments = list(sys.argv[1:] if argv is None else argv)
     root = Path(arguments[0]) if arguments else Path(".")
     report = audit_skill(root)

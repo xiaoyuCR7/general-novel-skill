@@ -145,3 +145,22 @@ test('in-flight mutations are serialized, including across file switches', async
   assert.equal(b.pending.length,0);
   first.reply({revision:'r2',extension:'.md'}); await first.done;
 });
+
+test('escapes HTML in chapter titles, foreshadowing rows and errors', async () => {
+  const b=browser();
+  const xss='<img src=x onerror=alert(1)>';
+  assert.equal(b.context.escapeHtml(xss), '&lt;img src=x onerror=alert(1)&gt;');
+  assert.equal(b.context.escapeHtml(`a"b'c&d`), 'a&quot;b&#39;c&amp;d');
+  const origFetch=b.context.fetch;
+  b.context.fetch=async (url)=>{
+    if(url==='/api/chapters') return {ok:true,status:200,json:async()=>[{chapter:1,title:xss,chars:100,ai_score:1.0,gate_passed:true}]};
+    if(url==='/api/foreshadowing') return {ok:true,status:200,json:async()=>[{id:'F1',content:xss,state:'埋设',planted_ch:1,recycled_ch:null,overdue:false}]};
+    return origFetch(url);
+  };
+  await b.context.loadChapters();
+  assert.ok(!b.element('chapters-table').innerHTML.includes('<img'));
+  assert.ok(b.element('chapters-table').innerHTML.includes('&lt;img'));
+  await b.context.loadForeshadow();
+  assert.ok(!b.element('foreshadow-table').innerHTML.includes('<img'));
+  assert.ok(b.element('foreshadow-table').innerHTML.includes('&lt;img'));
+});

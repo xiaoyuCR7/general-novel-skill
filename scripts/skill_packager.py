@@ -38,6 +38,7 @@ if str(_SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_DIR))
 
 import common
+import config
 
 # =============================================================================
 # 微Skill定义
@@ -50,32 +51,31 @@ MICRO_SKILLS = {
         "description": "7 Gate门禁检查、AI味检测、风格指纹分析",
         "scripts": ["check_text.py", "style_fingerprint.py", "static_check.py"],
         "entry_script": "check_text.py",
-        "docs": ["质量检查工作流.md"],
+        "docs": ["references/craft/anti-ai-style.md", "references/craft/quality-checklist.md"],
         "category": "quality",
     },
     "outline_manager": {
         "name": "大纲管理器",
-        "description": "生成/拆分/锚定大纲，结构审查",
-        "scripts": ["outline_splitter.py", "outline_anchor.py", "outline_exploder.py",
-                   "plot_point_breaker.py", "graph_outline.py"],
-        "entry_script": "outline_splitter.py",
-        "docs": ["大纲工作流.md"],
+        "description": "生成/锚定大纲，知识图谱与级联影响分析",
+        "scripts": ["outline_anchor.py", "story_graph.py"],
+        "entry_script": "outline_anchor.py",
+        "docs": ["references/workflow/outline-system.md", "references/craft/outline-safety.md"],
         "category": "outline",
     },
     "entity_rag": {
         "name": "实体索引与RAG",
-        "description": "人物/地点/事件索引，BM25检索，伏笔台账",
-        "scripts": ["entity_index.py", "rag_retriever.py", "foreshadowing_ledger.py"],
+        "description": "人物/地点/事件索引，BM25检索，实体召回",
+        "scripts": ["entity_index.py", "rag_retriever.py"],
         "entry_script": "entity_index.py",
-        "docs": ["RAG工作流.md"],
+        "docs": ["references/workflow/chapter-loop.md"],
         "category": "knowledge",
     },
     "rhythm_engine": {
         "name": "节奏引擎",
-        "description": "节奏模式识别、节拍表生成、节奏卫士",
-        "scripts": ["rhythm_patterns.py", "beat_sheet.py", "rhythm_guard.py"],
-        "entry_script": "rhythm_patterns.py",
-        "docs": ["节奏工作流.md"],
+        "description": "节奏配额检查、节拍表生成、事件矩阵",
+        "scripts": ["rhythm_guard.py", "beat_sheet_generator.py", "event_matrix.py"],
+        "entry_script": "rhythm_guard.py",
+        "docs": ["references/craft/pacing-and-hooks.md", "references/craft/reverse-brake.md"],
         "category": "rhythm",
     },
     "context_manager": {
@@ -83,15 +83,15 @@ MICRO_SKILLS = {
         "description": "创作上下文打包、前情摘要、实体状态",
         "scripts": ["context_manager.py"],
         "entry_script": "context_manager.py",
-        "docs": ["上下文工作流.md"],
+        "docs": ["references/workflow/task-router.md"],
         "category": "context",
     },
     "benchmark_system": {
-        "name": "对标管理系统",
-        "description": "对标书管理、风格对标、3路径权威索引",
-        "scripts": ["benchmark_index.py"],
-        "entry_script": "benchmark_index.py",
-        "docs": ["对标工作流.md"],
+        "name": "拆文与风格库系统",
+        "description": "对标书拆解、文风提取与跨书风格库",
+        "scripts": ["deconstruct.py", "style_library.py", "style_fingerprint.py"],
+        "entry_script": "deconstruct.py",
+        "docs": ["references/workflow/deconstruct.md", "references/workflow/style-library.md"],
         "category": "benchmark",
     },
     "adaptive_engine": {
@@ -105,9 +105,9 @@ MICRO_SKILLS = {
     "dashboard": {
         "name": "创作工作台",
         "description": "本地Web Dashboard，可视化创作数据",
-        "scripts": ["dashboard.py"],
+        "scripts": ["dashboard.py", "chapter_transaction.py"],
         "entry_script": "dashboard.py",
-        "docs": [],
+        "docs": ["references/workflow/dashboard-workbench.md"],
         "category": "ui",
     },
 }
@@ -188,8 +188,18 @@ def package_micro_skill(skill_id: str, output_dir: Path,
     # Skill自己的脚本
     for script_name in skill_def["scripts"]:
         src = skill_root / "scripts" / script_name
-        if src.exists():
-            shutil.copy2(src, scripts_dir / script_name)
+        if not src.exists():
+            raise FileNotFoundError(f"微Skill {skill_id} 缺少脚本: {src}")
+        shutil.copy2(src, scripts_dir / script_name)
+
+    # 复制声明的参考文档
+    for doc_rel in skill_def.get("docs", []):
+        doc_src = skill_root / doc_rel
+        if not doc_src.exists():
+            raise FileNotFoundError(f"微Skill {skill_id} 缺少文档: {doc_src}")
+        doc_dst = skill_dir / doc_rel
+        doc_dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(doc_src, doc_dst)
 
     # 复制资源
     assets_src = skill_root / "assets"
@@ -312,16 +322,17 @@ def _generate_claude_skill(plugin_dir: Path, skill_root: Path):
     if skill_md_src.exists():
         shutil.copy2(skill_md_src, plugin_dir / "SKILL.md")
 
-    # 复制assets
-    assets_src = skill_root / "assets"
-    if assets_src.exists():
-        shutil.copytree(assets_src, plugin_dir / "assets", dirs_exist_ok=True)
+    # 复制assets和references
+    for subdir in ("assets", "references"):
+        src = skill_root / subdir
+        if src.exists():
+            shutil.copytree(src, plugin_dir / subdir, dirs_exist_ok=True)
 
     # 生成pyproject.toml（Claude推荐）
     pyproject = f"""[project]
 name = "general-novel-skill"
-version = "6.1.0"
-description = "企业级长篇小说创作辅助系统"
+version = "{config.SKILL_VERSION}"
+description = "中文网文与短篇小说可恢复创作系统"
 requires-python = ">=3.8"
 dependencies = []  # 零依赖，仅标准库
 
@@ -355,10 +366,11 @@ where = ["scripts"]
 
 def _generate_cursor_rules(plugin_dir: Path, skill_root: Path):
     """生成Cursor Rules格式（.cursorrules）。"""
-    # 复制核心脚本
-    scripts_src = skill_root / "scripts"
-    if scripts_src.exists():
-        shutil.copytree(scripts_src, plugin_dir / "scripts", dirs_exist_ok=True)
+    # 复制核心脚本与参考文档
+    for subdir in ("scripts", "references", "assets"):
+        src = skill_root / subdir
+        if src.exists():
+            shutil.copytree(src, plugin_dir / subdir, dirs_exist_ok=True)
 
     # 生成.cursorrules文件（Cursor原生格式）
     skill_md_src = skill_root / "SKILL.md"
@@ -368,31 +380,25 @@ def _generate_cursor_rules(plugin_dir: Path, skill_root: Path):
     cursor_rules = f"""# General Novel Skill — Cursor Rules
 
 ## 角色
-你是资深AI Agent工程师和金牌小说创作者，精通长篇网络小说的工业化创作。
+你是资深AI Agent工程师和金牌小说创作者，精通长篇网络小说与短篇创作的工程化工作流。
 
-## 核心能力
-{skill_content[:2000] if skill_content else '（见SKILL.md完整内容）'}
-
-## 写作规范
-- 目标：起点/番茄等男频长篇网络小说
-- 单章目标：4000字左右
-- 语言风格：简洁、画面感强、节奏明快
-- 去AI味：避免毒句式（见static_check.py）
+## 核心入口（SKILL.md）
+{skill_content if skill_content else '（见SKILL.md完整内容）'}
 
 ## 常用命令参考
 ```bash
-python novel-cli.py init "书名" --genre 玄幻
-python novel-cli.py check "书名目录" 第38章
-python novel-cli.py write "书名目录" 38
+python scripts/init_book.py "书名" --genre 玄幻 --platform 番茄
+python scripts/resume.py "书名目录"
+python scripts/chapter_transaction.py prepare "书名目录" --chapter 38
+python scripts/check_text.py "书名目录/正文/第038章.md" --gate-report --gate-state
 python novel-cli.py dashboard "书名目录"
-python novel-cli.py adaptive suggest "书名目录"
 ```
 
 ## 当用户请求写小说相关内容时
-1. 先检查是否有书籍工程目录
-2. 遵循7 Gate质量检查流程
-3. 使用实体索引保持人物/设定一致性
-4. 参考节奏引擎建议安排冲突和缓冲
+1. 先按 SKILL.md 路由，并读 `references/workflow/session-invariants.md`
+2. 已有书籍工程必须跑 `resume.py` 过欠账门并走章事务
+3. 遵循 7 Gate 质量检查与 `tracking_delta.py` 出处核对
+4. 节奏档位与冷却通过 `rhythm_guard.py` 预检与门禁验证
 """
     common.write_text(plugin_dir / ".cursorrules", cursor_rules)
 
@@ -421,15 +427,12 @@ python novel-cli.py adaptive suggest "书名目录"
 def _generate_trae_skill(plugin_dir: Path, skill_root: Path):
     """生成Trae Skill格式（与当前格式一致）。"""
     # 基本就是整个项目的精简版
-    scripts_src = skill_root / "scripts"
-    if scripts_src.exists():
-        shutil.copytree(scripts_src, plugin_dir / "scripts", dirs_exist_ok=True)
+    for subdir in ("scripts", "references", "assets"):
+        src = skill_root / subdir
+        if src.exists():
+            shutil.copytree(src, plugin_dir / subdir, dirs_exist_ok=True)
 
-    assets_src = skill_root / "assets"
-    if assets_src.exists():
-        shutil.copytree(assets_src, plugin_dir / "assets", dirs_exist_ok=True)
-
-    for f in ["SKILL.md", "novel-cli.py", "pyproject.toml"]:
+    for f in ["SKILL.md", "skill.json", "novel-cli.py"]:
         src = skill_root / f
         if src.exists():
             shutil.copy2(src, plugin_dir / f)
@@ -623,7 +626,8 @@ def main():
     args = ap.parse_args()
     skill_root = _SCRIPT_DIR.parent
     output_dir = Path(args.output).resolve() if hasattr(args, "output") else Path("dist")
-    output_dir.mkdir(parents=True, exist_ok=True)
+    if args.command in ("package-micro", "generate-plugin", "generate-all"):
+        output_dir.mkdir(parents=True, exist_ok=True)
 
     if args.command == "list-micro-skills":
         for sid in list_micro_skills():

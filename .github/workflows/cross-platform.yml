@@ -55,10 +55,11 @@ jobs:
 
       - name: CLI 冒烟测试
         run: |
-          python novel-cli.py --help || true
-          python scripts/check_text.py --help || true
-          python scripts/init_book.py --help || true
-          echo "✓ CLI 接口冒烟测试通过"
+          set -e
+          python novel-cli.py --help >/dev/null
+          python scripts/check_text.py --help >/dev/null
+          python scripts/init_book.py --help >/dev/null
+          echo "✓ Ubuntu CLI 接口冒烟测试通过"
 
   # macOS 测试
   macos-test:
@@ -93,10 +94,11 @@ jobs:
 
       - name: CLI 冒烟测试
         run: |
-          python novel-cli.py --help || true
-          python scripts/check_text.py --help || true
-          python scripts/init_book.py --help || true
-          echo "✓ macOS CLI 冒烟测试通过"
+          set -e
+          python novel-cli.py --help >/dev/null
+          python scripts/check_text.py --help >/dev/null
+          python scripts/init_book.py --help >/dev/null
+          echo "✓ macOS CLI 接口冒烟测试通过"
 
   # Windows 测试
   windows-test:
@@ -139,10 +141,11 @@ jobs:
       - name: CLI 冒烟测试
         shell: pwsh
         run: |
-          python novel-cli.py --help
-          if ($LASTEXITCODE -ne 0) { Write-Host "note: help returned non-zero, continuing" }
-          python scripts/check_text.py --help
-          if ($LASTEXITCODE -ne 0) { Write-Host "note: help returned non-zero, continuing" }
-          python scripts/init_book.py --help
-          if ($LASTEXITCODE -ne 0) { Write-Host "note: help returned non-zero, continuing" }
+          foreach ($cmd in @("novel-cli.py", "scripts/check_text.py", "scripts/init_book.py")) {
+            python $cmd --help | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+              Write-Error "$cmd --help failed with exit code $LASTEXITCODE"
+              exit $LASTEXITCODE
+            }
+          }
           Write-Host "Windows CLI 冒烟测试通过"

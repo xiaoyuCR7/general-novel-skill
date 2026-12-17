@@ -178,23 +178,68 @@ def _load(path):
     return state, hashlib.sha256(raw).hexdigest()
 
 
+def _pid_alive(pid):
+    try:
+        pid_int = int(pid)
+        if pid_int <= 0:
+            return False
+        if os.name == "nt":
+            import ctypes
+            kernel32 = ctypes.windll.kernel32
+            handle = kernel32.OpenProcess(0x1000, False, pid_int)
+            if not handle:
+                return ctypes.GetLastError() == 5
+            try:
+                code = ctypes.c_ulong()
+                if not kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
+                    return True
+                return code.value == 259
+            finally:
+                kernel32.CloseHandle(handle)
+        os.kill(pid_int, 0)
+        return True
+    except (OSError, ValueError, TypeError):
+        return False
+
+
 @contextmanager
 def _writer_lock(path):
     _safe_path(path.parent)
     path.parent.mkdir(exist_ok=True)
     lock = _safe_path(path.parent / "author-preferences.lock")
-    try:
-        descriptor = os.open(str(lock), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
-    except FileExistsError as error:
-        raise PreferenceError("preferences locked; retry after the other writer finishes") from error
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    descriptor = None
+    for _ in range(2):
+        try:
+            descriptor = os.open(str(lock), flags, 0o600)
+            break
+        except FileExistsError as error:
+            try:
+                meta = json.loads(lock.read_text(encoding="utf-8"))
+                holder = meta.get("pid")
+            except (OSError, ValueError, AttributeError):
+                holder = None
+            if holder is not None and not _pid_alive(holder):
+                try:
+                    lock.unlink()
+                    continue
+                except OSError:
+                    pass
+            raise PreferenceError("preferences locked; retry after the other writer finishes") from error
     owned = os.fstat(descriptor)
-    os.close(descriptor)
+    try:
+        os.write(descriptor, json.dumps({"pid": os.getpid()}).encode("utf-8"))
+    finally:
+        os.close(descriptor)
     try:
         yield
     finally:
-        _safe_path(lock)
-        if lock.exists() and os.path.samestat(owned, lock.stat()):
-            lock.unlink()
+        try:
+            _safe_path(lock)
+            if lock.exists() and os.path.samestat(owned, lock.stat()):
+                lock.unlink()
+        except OSError:
+            pass
 
 
 def check_preferences(workspace):

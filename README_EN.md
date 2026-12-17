@@ -1,6 +1,6 @@
 # general-novel-skill
 
-An agent skill for writing Chinese web fiction — both **long-form serials and complete short stories**.
+An agent skill (**v8.3.0**) for writing Chinese web fiction — both **long-form serials and complete short stories**.
 For serials, prose and story state are committed together and every tracked fact must cite the chapter
 it came from. Short stories follow a five-beat structure built around one emotion, one reversal and one
 payoff. The de-slop pass is built to leave good sentences alone. Works with Claude Code, Codex, Cursor,
@@ -62,10 +62,9 @@ Say 「写一篇番茄短篇」 or 「写个盐言故事」 to start one.
 
 ## Scope and limits
 
-- 34 genre cards and platform notes for the major Chinese fiction platforms, loaded on demand.
-- The scripts use only the Python standard library (3.8+). They verify mechanical contracts; they do not
-  judge literary quality, and a passing gate is not a claim that a chapter is good.
-- The sample book is five chapters long and was drafted and checked by a single agent. It shows the
-  workflow, not long-run consistency.
+- 38 genre cards, 53 craft guides, 31 workflows (128 reference files total), and platform notes for major Chinese fiction platforms, loaded on demand.
+- 47 standard-library Python scripts (Python 3.8+) verify mechanical contracts (`scripts/tests/run_tests.py` + `scripts/skill_contract.py`); they do not judge literary quality, and a passing gate is not a claim that a chapter is good.
+- Optional tooling: offline installers ([`install.sh`](install.sh) / [`install.ps1`](install.ps1)), local editing workbench (`scripts/dashboard.py`), 29 MCP tools ([`mcp_server/README.md`](mcp_server/README.md)), and multi-agent editorial roles ([`assets/agents/README.md`](assets/agents/README.md)).
+- The sample book is five chapters long and was drafted and checked by a single agent. It shows the workflow, not long-run consistency.
 
 License: MIT.

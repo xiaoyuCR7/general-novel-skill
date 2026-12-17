@@ -137,9 +137,9 @@ blocking 不能凭一句“读起来没问题”跳过，须修复或使用下�
 
 不能仅因“仍”“依旧”等词机械删除；这些词可能承担时间连续、状态变化或必要对照。
 
-### Relationship explanation deletion test
+### 关系解释删除测试
 
-For direct relationship conclusions, check the local observable carriers (actions, forms of address, pauses, object handoffs, and consequences) before deleting. Delete or compress only when the sentence adds no new information and deletion preserves relationship state and interaction function; preserve necessary state, causality, strategy, viewpoint knowledge, or interaction function with the smallest current-POV rewrite. Do not invent memories, diagnoses, symbols, actions, dialogue, motives, or facts to satisfy show-don't-tell, and protect on_page_requirements. This is shared by full-chapter and recovery review, not fragment mode.
+适用于完整章节与恢复续写的共同文学审查，不用于片段模式。遇到“这不是原谅”或“她仍不信任”等直接关系结论时，逐句做删除测试：检查同一局部是否已有动作、称谓、停顿、物件交接或选择后果等可观察载体，且该句无新增信息。删除或压缩后不损失关系状态与互动功能才处理；若删除会损失必要新状态、因果、策略、视角知识或互动功能，则保留或做最小当前 POV 改写。不得为了“展示而非告知”补造记忆、诊断、象征、动作、对白、动机或事实，也不得伤及 `on_page_requirements`。
 
 ## Gate F/G：结尾与解释服从叙事契约
 

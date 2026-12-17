@@ -1,7 +1,7 @@
 ---
 name: anti-ai-editor
 description: 反AI编辑。对章节正文执行 7 Gate 去AI味审核与两遍式润色。与连载核实官并行调用。
-recommended_model: claude-sonnet-5-5
+recommended_model: T1
 model_tier: T1
 ---
 

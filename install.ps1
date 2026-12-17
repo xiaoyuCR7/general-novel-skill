@@ -1,4 +1,4 @@
-# general-novel-skill 跨平台安装脚本 (PowerShell)
+﻿# general-novel-skill 跨平台安装脚本 (PowerShell)
 # 支持: Claude Code, TRAE, Cursor, Codex, OpenCode, Gemini CLI, Antigravity
 
 param(
@@ -49,7 +49,7 @@ function Get-SkillDir {
         "codex" { return "$homeDir\.codex\skills" }
         "opencode" { return "$homeDir\.opencode\skills" }
         "gemini-cli" { return "$homeDir\.gemini\skills" }
-        "antigravity" { return "$homeDir\.antigravity\skills" }
+        "antigravity" { return "$homeDir\.gemini\config\skills" }
         default {
             Write-Error2 "未知工具: $Tool"
             exit 1
@@ -101,12 +101,12 @@ function Detect-InstalledTools {
     $tools = @()
     $homeDir = $env:USERPROFILE
     if (Test-Path "$homeDir\.claude") { $tools += "claude-code" }
-    if (Test-Path "$homeDir\.trae" -or (Test-Path ".trae")) { $tools += "trae" }
+    if ((Test-Path "$homeDir\.trae") -or (Test-Path ".trae")) { $tools += "trae" }
     if (Test-Path "$homeDir\.cursor") { $tools += "cursor" }
     if (Test-Path "$homeDir\.codex") { $tools += "codex" }
     if (Test-Path "$homeDir\.opencode") { $tools += "opencode" }
     if (Test-Path "$homeDir\.gemini") { $tools += "gemini-cli" }
-    if (Test-Path "$homeDir\.antigravity") { $tools += "antigravity" }
+    if ((Test-Path "$homeDir\.gemini\config") -or (Test-Path "$homeDir\.gemini\antigravity")) { $tools += "antigravity" }
     return $tools
 }
 
@@ -154,8 +154,14 @@ if ($Tool -eq "all") {
 
     Write-Host ""
     Write-Info "安装完成: $success 成功, $failed 跳过/失败"
+    if ($success -eq 0 -and $failed -gt 0) {
+        exit 1
+    }
 } else {
-    Install-Skill -Tool $Tool | Out-Null
+    $ok = Install-Skill -Tool $Tool
+    if (-not $ok) {
+        exit 1
+    }
 }
 
 Write-Host ""

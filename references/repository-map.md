@@ -42,28 +42,47 @@ general-novel-skill/
 │   │   ├── evidence-review.md    # 统计分数、图谱证据与评测的判读
 │   │   ├── dashboard-workbench.md  # Dashboard 工作台的浏览与编辑
 │   │   └── book-scaling.md       # 百万字结构展开
-│   ├── craft/                # 通用写作工艺（当前 51 个）
+│   ├── craft/                # 通用写作工艺（当前 53 个）
 │   │   ├── drafting-card.md      # 纯净创作起草卡（零工程治理术语，微逻辑/竖屏段长/灰度张力）
 │   │   ├── iron-law.md           # 七条铁律
+│   │   ├── scene-rendering.md    # 场景渲染与动作因果内核
+│   │   ├── scene-examples.md     # 正反例参照卡
+│   │   ├── scene-action-audit.md # 交付前场景与动作链审计清单
 │   │   ├── anti-ai-style.md      # 7 Gate 去AI腔（判定标准）
 │   │   ├── deslop-engineering.md  # 去AI味工程化（机器输出判读+删除优先+两遍式+删改上限+改过头信号）
 │   │   ├── sensitive-word-replacement.md  # 敏感词替换（地名代称/别称置换/地名脱敏）
 │   │   ├── opening.md            # 黄金三章 + 开篇硬目标（300 字压力 / 1000 字异象 / 三章对峙）
 │   │   ├── hooks.md              # 章首 7 式、章尾 13 式
+│   │   ├── chapter-entry-modes.md  # 章首切入模式轮换
+│   │   ├── novelist-personas.md  # 写作人格视角轮换
+│   │   ├── chapter-junction.md   # 章间衔接工艺（因果链/四类过渡/呼应预示）
 │   │   ├── pacing-and-hooks.md   # 节奏三档制 + A/B/C 配额
 │   │   ├── pacing-review.md      # 语义级节奏审查（四维度）
 │   │   ├── reverse-brake.md      # 反向刹车 + 事件冷却
 │   │   ├── reader-contract.md    # 读者契约（执行模板）
 │   │   ├── reader-contract-deep.md  # 读者契约深度理论（因果权+结算权+终局储备+透支两问）
 │   │   ├── emotional-arc.md      # 情绪弧线操作手册（六种弧线+情绪引擎+情绪模块八大类+长篇情绪引擎）
+│   │   ├── emotion.md            # 情绪调动基础法（期望/压抑/释放）
 │   │   ├── character-design.md   # 角色设计操作手册（三层标签反差+九维人设）
+│   │   ├── character-consistency.md # 人物一致性与排除闭合规则
+│   │   ├── dialogue.md           # 对话设计与冲突递进
+│   │   ├── foreshadowing.md      # 伏笔埋设、推进与回收
+│   │   ├── format-and-structure.md # 格式排版与断段规范
+│   │   ├── combat-and-face.md    # 打斗动作与打脸场面规则
+│   │   ├── female-channel.md     # 女频读者偏好与情感线
+│   │   ├── fictional-world.md    # 虚构世界规则与作品内真实
+│   │   ├── reversal.md           # 反转设计与铺垫约束
+│   │   ├── short-story-ending.md # 短篇结尾句专项
+│   │   ├── vip-launch-and-retention.md # 上架爆发、防跳订与本章说互动
+│   │   ├── audio-and-panel-format.md # 番茄听书（TTS）与无 Markdown 系统面板格式
 │   │   ├── commercial-core.md    # 商业创作核心方法（卖点论+金手指原理+留存四支柱）
 │   │   ├── outline-safety.md     # 大纲安全七检 + 可证伪降级检查
 │   │   ├── plot-budget.md        # 情节点预算制（密/疏+字数求和校验）
 │   │   ├── outline-structure-theory.md  # 深度结构理论（三级结构+五幕因果链+对标节奏迁移）
 │   │   ├── style-fingerprint.md  # 文风指纹六维量化
 │   │   ├── style-profile.md      # 文风协议（整书级视图+锚点片段+分层模仿+confidence）
-│   │   ├── editorial-team.md    # 编辑团队协作（对接 assets/agents/）
+│   │   ├── cross-book-recall.md  # 跨书召回防污染
+│   │   ├── editorial-team.md     # 编辑团队协作（对接 assets/agents/）
 │   │   ├── review-rubric.md      # 多视角盲评
 │   │   ├── gate-artifacts-spec.md  # 门禁产物规范（schema + 跨Agent消费接口）
 │   │   ├── suspense-grading.md   # 悬念分级（5级体系+多线周期+期待接力）
@@ -77,10 +96,10 @@ general-novel-skill/
 │   │   ├── plot-special-topics.md   # 特殊题材处理（时间跳越/多POV/群戏/闪回/蒙太奇）
 │   │   ├── genre-formulas.md        # 题材写作公式（打脸/升级/拉情绪/悬疑揭秘/日常装逼）
 │   │   └── quality-checklist.md     # 全流程质量检查清单（开书前/大纲/写前/写后/卷末/发布前）
-│   ├── genres/               # 题材包（可插拔，34 题材 + 九件事正文层规范）
+│   ├── genres/               # 题材包（可插拔，38 题材 + 九件事正文层规范）
 │   │   ├── INDEX.md               # 路由 + 别名表 + 九件事说明
 │   │   ├── GENRE-PROSE-SPEC.md   # 题材卡九件事正文层规范
-│   │   └── {题材}.md × 34          # 每题材一张卡（12栏目+九件事，逐步补齐）
+│   │   └── {题材}.md × 38          # 每题材一张卡（12栏目+九件事）
 │   └── platforms/            # 平台基线：长篇 + 短篇
 ├── assets/
 │   ├── templates/            # 书籍工程模板（20 个）
@@ -119,9 +138,22 @@ general-novel-skill/
     ├── entry_mode.py             # 章节入口模式推荐
     ├── anti_resolution_guard.py  # 速决倾向只读扫描（复核信号，不是门禁）
     ├── ranking_crawler.py        # 榜单采集（需联网）
+    ├── adaptive_engine.py        # 自适应参数调整建议
+    ├── plot_suggest.py           # 情节推演建议
+    ├── timeline_manager.py       # 时间线五类冲突检测、viz 可视化与 archive 归档
+    ├── dashboard.py              # 本地安全可编辑 Dashboard 工作台
+    ├── source_materialize.py     # 原稿/会话字符串安全物化（防覆盖与重解析检查）
+    ├── hook_entry.py             # Hook 事件分发器
+    ├── deploy_hooks.py           # Claude Code settings.json Hook 注册/卸载
+    ├── llm_writer.py             # 可选 API 直连写作辅助（OpenAI/Anthropic 兼容）
+    ├── logger.py                 # 运行日志工具
+    ├── static_check.py           # 静态代码检查
+    ├── benchmark.py              # 性能基准测试
+    ├── skill_packager.py         # 跨客户端微 Skill 打包
+    ├── version_sync.py           # 跨文件版本一致性核对
     ├── skill_contract.py         # Skill 契约检查（引用可达、命令参数、入口约束）
     ├── skill_eval.py             # Skill 评测案例校验
-    └── tests/                    # 默认全量测试套件（收集数见 skill.json）
+    └── tests/                    # 默认全量测试套件（共 36 个模块，收集数见 skill.json）
         ├── run_tests.py              # 测试运行器
         ├── test_common.py            # common.py（36）
         ├── test_config.py            # config.py（14）
@@ -199,7 +231,7 @@ general-novel-skill/
 | **RAG 检索增强** | BM25 两级+增量索引+查询缓存+轻场景跳过+命中可解释+写前上下文建议 | `scripts/rag_retriever.py` |
 | **共享模块** | common.py 工具函数（I/O+文本+章节）+config.py 配置常量（目录+文件名+参数） | `scripts/common.py`、`scripts/config.py` |
 | **核心脚本测试套件** | 默认全量运行已登记模块；收集数由发布契约核验 | `scripts/tests/run_tests.py` |
-| 题材包可插拔（34题材 + 九件事） | 12栏目设定层 + 九件事正文层 | `genres/INDEX.md`、`genres/GENRE-PROSE-SPEC.md` |
+| 题材包可插拔（38题材 + 九件事） | 12栏目设定层 + 九件事正文层 | `genres/INDEX.md`、`genres/GENRE-PROSE-SPEC.md` |
 | 平台适配（长篇+短篇） | 长篇番茄/起点/晋江/飞卢 + 短篇知乎盐言/番茄短篇/七猫短篇 | `platforms/platform-guide.md` |
 | 一键开书骨架 | 一条命令建书籍工程目录 + 拷贝模板 | `scripts/init_book.py` |
 | 会话恢复 / 欠账门 | 开工先跑一次，把「写到哪/欠什么账/下一章是什么」说清 | `scripts/resume.py` |

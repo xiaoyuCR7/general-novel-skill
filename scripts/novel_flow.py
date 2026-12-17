@@ -195,7 +195,7 @@ def check_tracking_sync(book_dir: Path, chapter: int) -> Dict[str, bool]:
 
     # 角色状态
     state = read_file_safe(tracking_dir / "角色状态.md")
-    checks["角色状态"] = f"第{chapter}章" in state or str(chapter) in state
+    checks["角色状态"] = bool(re.search(rf"第\s*0*{chapter}\s*章", state))
 
     # 伏笔台账
     foreshadow = read_file_safe(tracking_dir / "伏笔台账.md")
@@ -240,18 +240,30 @@ def _lock_path(book_dir: Path) -> Path:
 def _is_pid_alive(pid: int) -> bool:
     """检查进程是否存活（跨平台）"""
     try:
+        pid_int = int(pid)
+        if pid_int <= 0:
+            return False
         if sys.platform == "win32":
-            # Windows: tasklist 方式
-            result = subprocess.run(
-                ["tasklist", "/FI", f"PID eq {pid}", "/NH", "/FO", "CSV"],
-                capture_output=True, text=True, timeout=5,
-            )
-            return str(pid) in result.stdout
+            import ctypes
+            kernel32 = ctypes.windll.kernel32
+            PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+            STILL_ACTIVE = 259
+            ERROR_ACCESS_DENIED = 5
+            handle = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid_int)
+            if not handle:
+                return ctypes.GetLastError() == ERROR_ACCESS_DENIED
+            try:
+                exit_code = ctypes.c_ulong()
+                if not kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
+                    return True
+                return exit_code.value == STILL_ACTIVE
+            finally:
+                kernel32.CloseHandle(handle)
         else:
             # Unix: os.kill(pid, 0) 不发信号只检查
-            os.kill(pid, 0)
+            os.kill(pid_int, 0)
             return True
-    except (OSError, subprocess.TimeoutExpired, Exception):
+    except (OSError, ValueError, TypeError, Exception):
         return False
 
 
@@ -310,16 +322,8 @@ def _acquire_lock_inner(book_dir: Path, command: str, chapter: Optional[int]) ->
                     f"执行锁冲突：进程 PID={pid} 正在执行 {cmd_name}{ch_info}"
                     f"（启动于 {started}）。如确认进程已死，请用 unlock 命令强制清除。"
                 )
-            else:
-                # PID 已死，锁可以安全清除
-                pass
 
-        if not _lock_is_expired(lock_data):
-            # 锁未过期但 PID 已死 — 这种情况说明进程异常退出但锁未清理
-            # 保留原行为：允许继续（因为 PID 已不存在了）
-            pass
-
-        # 清除过期/残留的锁文件
+        # 清除已退出进程或过期的残留锁文件
         try:
             lock_file.unlink()
         except OSError:
@@ -342,12 +346,21 @@ def _acquire_lock_inner(book_dir: Path, command: str, chapter: Optional[int]) ->
 
 
 def release_lock(book_dir: Path) -> None:
-    """释放执行锁（删除锁文件）"""
+    """释放执行锁（仅当前持有进程或无效锁时删除锁文件）"""
+    from chapter_transaction import TransactionError, transaction_lock
     lock_file = _lock_path(book_dir)
     try:
-        if lock_file.exists():
-            lock_file.unlink()
-    except OSError:
+        with transaction_lock(book_dir):
+            if not lock_file.exists():
+                return
+            try:
+                lock_data = json.loads(lock_file.read_text(encoding="utf-8"))
+                owner_pid = lock_data.get("pid")
+            except (json.JSONDecodeError, OSError):
+                owner_pid = None
+            if owner_pid is None or owner_pid == os.getpid() or not _is_pid_alive(owner_pid):
+                lock_file.unlink()
+    except (TransactionError, OSError):
         pass
 
 

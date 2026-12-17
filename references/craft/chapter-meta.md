@@ -255,10 +255,9 @@
 
 ---
 
-## 轻量生成脚本 chapter_meta.py 接口规范
+## 轻量生成脚本 chapter_meta.py 接口规范（未来扩展提案，尚未实现）
 
-chapter_meta.py 是规划中的轻量生成脚本，本仓库尚未提供。本节仅定义接口提案；以下 text
-片段不可执行，当前由 Agent 按上述 schema 人工生成与核对元数据。
+规划中的 chapter_meta.py、foreshadowing.py、character_state.py **本仓库尚未提供**，不得当作可执行命令运行；当前由 Agent 按上述 schema 人工生成与核对元数据。以下 text 片段仅为接口设计参考：
 
 ### 命令行接口
 

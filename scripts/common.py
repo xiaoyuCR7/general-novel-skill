@@ -10,6 +10,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import sys
 import tempfile
 import time
@@ -1080,6 +1081,31 @@ def colorize(text, color) -> str:
     return f"{code}{text}{reset}"
 
 
+_REPARSE_LINK_TAGS = frozenset({0xA000000C, 0xA0000003})  # SYMLINK, MOUNT_POINT/JUNCTION
+
+
+def is_link_or_junction(info) -> bool:
+    """Detect symlinks and Windows junctions without flagging OneDrive cloud files."""
+    if stat.S_ISLNK(info.st_mode):
+        return True
+    attrs = getattr(info, "st_file_attributes", 0)
+    if not (attrs & 0x400):
+        return False
+    tag = getattr(info, "st_reparse_tag", 0)
+    if tag:
+        return tag in _REPARSE_LINK_TAGS
+    return True
+
+
+def reconfigure_utf8_stdio() -> None:
+    """Ensure stdout/stderr use UTF-8 on Windows consoles without failing on mocks."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, OSError):
+            pass
+
+
 # =============================================================================
 # 模块元信息
 # =============================================================================
@@ -1123,4 +1149,6 @@ __all__ = [
     "find_benchmark_path",
     "list_benchmarks",
     "check_benchmark_completeness",
+    "is_link_or_junction",
+    "reconfigure_utf8_stdio",
 ]

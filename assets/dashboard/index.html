@@ -360,14 +360,14 @@ async function loadStatus(){
       <div class="table-wrap"><table><thead><tr><th>章节</th><th>标题</th><th>字数</th><th>门禁</th></tr></thead>
       <tbody>${recent.map(c=>`
         <tr>
-          <td>第${c.chapter}章</td>
-          <td>${c.title}</td>
+          <td>第${escapeHtml(c.chapter)}章</td>
+          <td>${escapeHtml(c.title)}</td>
           <td>${fmtNum(c.chars)}</td>
           <td>${c.gate_passed===null?'<span class="tag pending">未检查</span>':
             c.gate_passed?'<span class="tag pass">通过</span>':'<span class="tag fail">未通过</span>'}</td>
         </tr>`).join('')}
       </tbody></table></div>`;
-  }catch(e){document.getElementById('stats-grid').innerHTML=`<div class="empty">加载失败:${e.message}</div>`}
+  }catch(e){document.getElementById('stats-grid').innerHTML=`<div class="empty">加载失败:${escapeHtml(e.message)}</div>`}
 }
 
 // =============================================================================
@@ -380,8 +380,8 @@ async function loadChapters(){
     document.getElementById('chapters-summary').textContent=`共${allChapters.length}章`;
     const rows=allChapters.slice().reverse().map(c=>`
       <tr>
-        <td>第${c.chapter}章</td>
-        <td>${c.title}</td>
+        <td>第${escapeHtml(c.chapter)}章</td>
+        <td>${escapeHtml(c.title)}</td>
         <td>${fmtNum(c.chars)}字</td>
         <td>${c.ai_score!=null?c.ai_score.toFixed(1)+'分':'<span style="color:#6b7280">未评分</span>'}</td>
         <td>${c.gate_passed===null?'<span class="tag pending">未检查</span>':
@@ -390,7 +390,7 @@ async function loadChapters(){
     document.getElementById('chapters-table').innerHTML=`<div class="table-wrap">
       <table><thead><tr><th>章节</th><th>标题</th><th>字数</th><th>AI味分</th><th>门禁</th></tr></thead>
       <tbody>${rows||'<tr><td colspan="5" class="empty">暂无章节</td></tr>'}</tbody></table></div>`;
-  }catch(e){document.getElementById('chapters-table').innerHTML=`<div class="empty">加载失败:${e.message}</div>`}
+  }catch(e){document.getElementById('chapters-table').innerHTML=`<div class="empty">加载失败:${escapeHtml(e.message)}</div>`}
 }
 
 // =============================================================================
@@ -483,17 +483,17 @@ async function loadForeshadow(){
 
     const rows=fs.map(f=>`
       <tr>
-        <td><code>${f.id||'-'}</code></td>
-        <td>${f.content||''}</td>
-        <td><span class="foreshadow-state ${stateClass(f.state)}"></span>${f.state}</td>
-        <td>${f.planted_ch||'-'}</td>
-        <td>${f.recycled_ch||'-'}</td>
+        <td><code>${escapeHtml(f.id||'-')}</code></td>
+        <td>${escapeHtml(f.content||'')}</td>
+        <td><span class="foreshadow-state ${stateClass(f.state)}"></span>${escapeHtml(f.state||'')}</td>
+        <td>${escapeHtml(f.planted_ch||'-')}</td>
+        <td>${escapeHtml(f.recycled_ch||'-')}</td>
         <td>${f.overdue?'<span class="tag fail">超期</span>':''}</td>
       </tr>`).join('');
     document.getElementById('foreshadow-table').innerHTML=`<div class="table-wrap">
       <table><thead><tr><th>ID</th><th>内容</th><th>状态</th><th>埋设章</th><th>回收章</th><th>备注</th></tr></thead>
       <tbody>${rows||'<tr><td colspan="6" class="empty">暂无伏笔</td></tr>'}</tbody></table></div>`;
-  }catch(e){document.getElementById('foreshadow-table').innerHTML=`<div class="empty">加载失败:${e.message}</div>`}
+  }catch(e){document.getElementById('foreshadow-table').innerHTML=`<div class="empty">加载失败:${escapeHtml(e.message)}</div>`}
 }
 
 // =============================================================================
@@ -561,7 +561,7 @@ async function loadFileTree(){
   try{
     fileTreeData=await api('/api/file-tree');
     renderFileTree();
-  }catch(e){document.getElementById('file-tree').innerHTML=`<div class="empty">加载失败:${e.message}</div>`}
+  }catch(e){document.getElementById('file-tree').innerHTML=`<div class="empty">加载失败:${escapeHtml(e.message)}</div>`}
 }
 
 function renderFileTree(){

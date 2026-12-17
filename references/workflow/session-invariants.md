@@ -81,7 +81,7 @@
 
 - 短篇（约 4000–30000 字）走 `references/workflow/short-story-loop.md`：不建追踪五表，不走章事务与 `resume.py`；
   授权来源是 `大纲/小节大纲.md`，无小节大纲不写正文。ending_mode 视为 closed，不加下章钩子。
-- 门禁为 `scripts/check_text.py` 的字数与机器闸口，加反转有铺垫、结尾不升华、字数在平台区间三项人工自查。
+- 门禁为 `scripts/check_text.py` 的字数与机器闸口，加情绪真实到位、反转有铺垫、结尾动作收尾不升华、字数在平台区间四项人工自查（以及与 Step 7 结束语开关一致）。
 - 只要大纲时，交付情绪、平台、人物速写与小节大纲后停止；交付全文时标明门禁状态与未决项。
 - 短篇开头不走黄金三章。平台要求的导语、开头 300 字和付费断点见 `references/platforms/short-submission.md`。
 

@@ -4,7 +4,7 @@ description: 用于中文网文/网络小说的创作、续写、修订、分析
 license: MIT
 metadata:
   author: 熊小雨
-  version: 8.2.0
+  version: 8.3.0
   mcp_server: mcp_server/server.py
 ---
 
@@ -23,7 +23,7 @@ metadata:
 | 无工程的试写、先写一章看看 | `references/workflow/quick-start.md`、`references/craft/drafting-card.md`；第 1–3 章加读 `references/craft/opening.md`。交付标「草稿，未入事务」，已有工程不得借此绕过章事务 |
 | 开书、定位、长篇规划 | `references/workflow/book-init.md`、`references/workflow/outline-system.md` |
 | 补纲/改纲、调整未写剧情 | `references/workflow/outline-system.md` → `references/workflow/task-router.md` 的改纲协议；不混入正文修订 |
-| 写章、续写、日更 | `references/workflow/chapter-loop.md`、`references/craft/scene-rendering.md`；写正文起草时聚焦 `references/craft/drafting-card.md`（把事务与门禁留在写前后由脚本执行）。第 1–3 章加读 `references/craft/opening.md`（硬目标，以及「首句钩子与可测的能力」）。serial 章尾按场景渲染的「连载章尾」，招式见 `references/craft/hooks.md`；授权停在发现上时执行同文件「发现即收」。排除、不在场与能力限制读 `references/craft/character-consistency.md` 的「排除要闭合」 |
+| 写章、续写、日更 | 编排/准备与校验阶段读 `references/workflow/chapter-loop.md`、`references/craft/scene-rendering.md`；**起草正文阶段只聚焦 `references/craft/drafting-card.md`** + 本章章意图 + 必要来源（把事务与门禁留在写前后）。第 1–3 章加读 `references/craft/opening.md`（硬目标，以及「首句钩子与可测的能力」）。serial 章尾按场景渲染的「连载章尾」，招式见 `references/craft/hooks.md`；授权停在发现上时执行同文件「发现即收」。排除、不在场与能力限制读 `references/craft/character-consistency.md` 的「排除要闭合」 |
 | 修订、去 AI 味、解决电报体 | `references/workflow/revision.md`、`references/craft/anti-ai-style.md` |
 | 导入旧稿 | `references/workflow/import-book.md`；需要深度反推时再读 `references/workflow/import-deep.md` |
 | 中断恢复、状态诊断 | 运行 `python scripts/resume.py "{book}"`，再读 `references/workflow/task-router.md` |
@@ -58,11 +58,18 @@ metadata:
 | 短篇投稿的导语、开头与付费断点 | `references/platforms/short-submission.md` |
 | 智斗、计谋博弈场景 | `references/craft/wit-battle.md` |
 | 反转设计 | `references/craft/reversal.md` |
-| 打脸、升级、拉情绪、悬疑揭秘等桥段的分步写法 | `references/craft/genre-formulas.md` |
+| 打脸、升级、拉情绪、悬疑揭秘等桥段的分步写法 | `references/craft/genre-formulas.md`（打斗检查见 `references/craft/combat-and-face.md`） |
 | 女频读者偏好与感情线 | `references/craft/female-channel.md` |
 | 改编已有素材、排查长篇自我重复 | `references/craft/adaptation-method.md` |
 | 连载中章首开法雷同或各章语气过于均一 | `references/craft/chapter-entry-modes.md`、`references/craft/novelist-personas.md` |
 | 校准文风指纹与机器闸口的阈值 | `references/craft/corpus-baseline.md` |
+| 角色三层标签、配角功能与防 OOC 设计预检 | `references/craft/character-design.md` |
+| 期待所有权、三层结算与终局储备理论 | `references/craft/reader-contract-deep.md` |
+| 多 POV 切换、群像场景、金手指退化与长篇专题 | `references/craft/plot-special-topics.md` |
+| 5 维身体微动作、信息密度与悬念分级 | `references/craft/writing-craft-extras.md`、`references/craft/information-cluster.md`、`references/craft/suspense-grading.md` |
+| 付费上架爆发、防跳订、数据下滑抢救与本章说互动 | `references/craft/vip-launch-and-retention.md` |
+| 番茄听书（TTS）适配与无 Markdown 系统面板格式 | `references/craft/audio-and-panel-format.md` |
+| 连载底线约束与门禁状态文件字段契约 | `references/craft/iron-law.md`、`references/craft/gate-artifacts-spec.md`、`references/craft/scene-examples.md` |
 | 给章节建结构化元数据侧车 | `references/craft/chapter-meta.md`；可选，生成脚本尚未提供，需要时手写 |
 
 章事务的逐步操作、长篇必要上下文、短篇边界、失败码和交付停止点都在

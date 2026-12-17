@@ -251,5 +251,26 @@ class TestSummaryFields(unittest.TestCase):
         self.assertEqual(fields["summary_fields"]["新登场"], "夜鸦")
 
 
+class TestReparseTagFilter(unittest.TestCase):
+    """OneDrive 云端重解析点不应被误判为符号链接或目录联接。"""
+
+    def test_is_link_or_junction_ignores_onedrive_cloud_tag(self):
+        import types
+        import common
+
+        cloud_info = types.SimpleNamespace(
+            st_mode=0o040755, st_file_attributes=0x400, st_reparse_tag=0x9000001A
+        )
+        junction_info = types.SimpleNamespace(
+            st_mode=0o040755, st_file_attributes=0x400, st_reparse_tag=0xA0000003
+        )
+        symlink_info = types.SimpleNamespace(
+            st_mode=0o040755, st_file_attributes=0x400, st_reparse_tag=0xA000000C
+        )
+        self.assertFalse(common.is_link_or_junction(cloud_info))
+        self.assertTrue(common.is_link_or_junction(junction_info))
+        self.assertTrue(common.is_link_or_junction(symlink_info))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

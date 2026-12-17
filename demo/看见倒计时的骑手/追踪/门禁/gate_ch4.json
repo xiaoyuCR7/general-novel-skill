@@ -1,9 +1,9 @@
 {
   "chapter": 4,
   "chapter_file": "第004章.md",
-  "chapter_mtime": 1791826198.125985,
-  "chapter_sha256": "4e84b883fa04d6e72fe939e1bd2ca49037a5dfbe14cadb91bbcd5cca4b575347",
-  "checked_at": "2026-10-12T13:29:58",
+  "chapter_mtime": 1797510143.6826873,
+  "chapter_sha256": "b227cd057b4fef2b4081453bdbe7c8c75bcffb0b7e298a5c1d6ef5c828a1089e",
+  "checked_at": "2026-12-17T07:27:23",
   "passed": true,
   "blocking": 0,
   "advisory": 1,
@@ -28,6 +28,6 @@
     "fails": 0,
     "warns": 0,
     "declare": "配额 无，事件 world，档位 慢",
-    "checked_at": "2026-10-12T13:29:58"
+    "checked_at": "2026-12-17T07:27:23"
   }
 }
