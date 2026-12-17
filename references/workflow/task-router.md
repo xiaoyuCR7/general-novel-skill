@@ -19,10 +19,10 @@
 
 | Intent | 最小上下文包 | 路由 | 默认停止点 |
 |---|---|---|---|
-| 无工程试写 | 作者对五个问题的回答；无书籍工程 | `quick-start.md` + `scene-rendering.md`；第 1–3 章加 `opening.md` | 迷你章纲确认后交付「草稿，未入事务」；已有工程不走此路 |
+| 无工程试写 | 作者对五个问题的回答；无书籍工程 | `quick-start.md` + `drafting-card.md`；第 1–3 章加 `opening.md` | 迷你章纲确认后交付「草稿，未入事务」；已有工程不走此路 |
 | 开书/规划 | 已知定位、事实与授权边界；缺项按动作判定 | `book-init.md`；允许排纲时再读 `outline-system.md` | 交付获授权提案与待定项；只聊设定不排纲，未授权不锁纲/写正文 |
 | 补纲/改纲 | 当前总纲/卷纲/章纲、已写区间、作者授权范围 | `outline-system.md` → 下述改纲协议 | 影响与未写纲确认后停止，不默认修正文或开写 |
-| 写章/续写 | 章纲、前章、出场人物最新状态、未结伏笔与时间线 | `chapter-loop.md` + `scene-rendering.md`；第 1–3 章加 `opening.md`（含「首句钩子与可测的能力」）；serial 章尾加 `hooks.md`；停在发现上执行「发现即收」；排除与能力限制加 `character-consistency.md` 的「排除要闭合」 | 章事务提交并报告 |
+| 写章/续写 | 章纲、前章、出场人物最新状态、未结伏笔与时间线 | 编排/自查读 `chapter-loop.md` + `scene-rendering.md`；起草聚焦 `drafting-card.md`；第 1–3 章加 `opening.md`（含「首句钩子与可测的能力」）；serial 章尾加 `hooks.md`；停在发现上执行「发现即收」；排除与能力限制加 `character-consistency.md` 的「排除要闭合」 | 章事务提交并报告 |
 | 修订/去 AI 味 | 待修正文、作者意图、适用文风权威、明确问题 | `revision.md` + `anti-ai-style.md` | 只修授权范围，不新编剧情 |
 | 中断恢复 | 最后正文、追踪五文件、门禁状态 | `resume.py`；失败则人工核对 | 给出可恢复 checkpoint |
 | 导入旧稿 | 原稿、作者指定的 canonical 范围 | `import-book.md`；复杂项目加 `import-deep.md` | 反推结果经作者确认 |

@@ -63,10 +63,10 @@ ending_mode 为 serial/closed/finale。closed/finale 的 hook_question 为空，
 
 | Agent | 建议档位 | 理由 |
 |---|---|---|
-| planning-editor | 高（旗舰/Opus 级） | Chapter Brief 质量决定本章上限，值得用好模型 |
-| novelist | 高（旗舰/Opus 级） | 正文质量是核心产出 |
-| anti-ai-editor | 中（Sonnet 级） | 7 Gate 是模式识别活，中档足够 |
-| consistency-reviewer | 低（Haiku 级） | 一致性核查是比对活，便宜模型即可，还能省出每章都查的成本 |
+| planning-editor | `T0` 旗舰推理层 | Chapter Brief 质量与配额预算决定本章上限，值得用最强推理模型 |
+| novelist | `T1` 主力生成层（关键高潮章可升 `T0`） | 创意生成和文风控制，日常在质量与成本间取均衡 |
+| anti-ai-editor | `T1` 主力理解层 | 7 Gate 是模式识别与最小改写，主力模型足够 |
+| consistency-reviewer | `T2` 高吞吐效率层 | 一致性核查以规则与事实比对为主，轻量模型即可，省出每章必查成本 |
 
 ## Fallback 链（spawn 前必查）
 
@@ -130,20 +130,20 @@ ending_mode 为 serial/closed/finale。closed/finale 的 hook_question 为空，
 
 ### 分层定义
 
-| 分层 | 代号 | 代表模型 | 定位 |
+| 分层 | 代号 | 模型定位 | 定位说明 |
 |---|---|---|---|
-| 旗舰层 | T0 | Claude Opus 5.5 / GPT-4o | 最强推理，用于复杂规划与预算计算 |
-| 主力层 | T1 | Claude Sonnet 5.5 / GPT-4o-mini | 创意生成+模式匹配，质量与成本平衡 |
-| 效率层 | T2 | Claude Haiku 5.5 / GPT-4o-mini | 规则检查+事实核查，高吞吐低成本 |
+| 旗舰推理层 | T0 | 当前平台旗舰推理模型（不绑定单一厂商 ID） | 最强推理，用于复杂规划、多维边界与预算计算 |
+| 主力生成层 | T1 | 当前平台主力均衡模型 | 创意生成与模式理解，质量与成本平衡 |
+| 高吞吐效率层 | T2 | 当前平台轻量高吞吐模型 | 规则检查与事实核查，高吞吐低成本 |
 
 ### 各 Agent 分层配置
 
-| Agent | 推荐模型 | 分层 | 分层理由 |
+| Agent | `recommended_model` / `model_tier` | 分层说明 | 分层理由 |
 |---|---|---|---|
-| planning-editor | claude-opus-5-5 | T0 | 章纲规划、情节点预算计算、节奏配额核查需要复杂多步推理和数值计算 |
-| novelist | claude-sonnet-5-5 | T1 | 创意生成和文风控制，不需要旗舰级推理，T1 在创意质量和成本间最佳平衡 |
-| anti-ai-editor | claude-sonnet-5-5 | T1 | 模式识别和文本改写，对语言理解有较高要求但不需要旗舰级推理 |
-| consistency-reviewer | claude-haiku-5-5 | T2 | 规则检查和事实核查为主，不涉及创意生成，T2 即可胜任 |
+| planning-editor | `T0` | 旗舰推理层 | 章纲规划、情节点预算计算、节奏配额核查需要复杂多步推理和数值计算 |
+| novelist | `T1` | 主力生成层 | 创意生成和文风控制，T1 在创意质量和成本间最佳平衡（关键卷末章可临时升 `T0`） |
+| anti-ai-editor | `T1` | 主力理解层 | 模式识别和最小改写，对语言理解有较高要求但不需要旗舰级推理 |
+| consistency-reviewer | `T2` | 高吞吐效率层 | 规则检查和事实核查为主，不涉及创意生成，T2 即可胜任 |
 
 ### 降级协议
 
