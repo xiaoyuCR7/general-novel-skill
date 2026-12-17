@@ -142,10 +142,6 @@ class TestVolumePacingQuota(unittest.TestCase):
             Path(path).unlink(missing_ok=True)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestCodeRabbitRegressions(unittest.TestCase):
     def test_uncovered_span_count_in_deslop_and_degradation(self):
         # 2 lines each containing both whitelisted 一丝不苟 and standalone 一丝 -> 2 real hits, not 4
@@ -180,7 +176,7 @@ class TestCodeRabbitRegressions(unittest.TestCase):
             r = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "check_text.py"),
                  str(tmp), "--check-abstract-words", "--fail-on", "all"],
-                capture_output=True, text=True, check=False,
+                capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
             )
             self.assertNotEqual(r.returncode, 0, r.stdout)
             self.assertIn("现代抽象词", r.stdout)
@@ -198,7 +194,7 @@ class TestCodeRabbitRegressions(unittest.TestCase):
                 r = subprocess.run(
                     [sys.executable, str(ROOT / "scripts" / "anti_resolution_guard.py"),
                      "pacing", str(tmp)],
-                    capture_output=True, text=True, check=False,
+                    capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
                 )
                 self.assertEqual(r.returncode, 2, f"{payload}: {r.stdout} {r.stderr}")
             finally:
@@ -211,18 +207,27 @@ class TestCodeRabbitRegressions(unittest.TestCase):
                 r = subprocess.run(
                     [sys.executable, str(ROOT / "scripts" / "anti_resolution_guard.py"),
                      "pacing", str(tmp)],
-                    capture_output=True, text=True, check=False,
+                    capture_output=True, text=True, encoding="utf-8", errors="replace", check=False,
                 )
                 self.assertEqual(r.returncode, 0, f"{ok_payload}: {r.stdout} {r.stderr}")
             finally:
                 tmp.unlink(missing_ok=True)
 
     def test_mcp_check_text_args_forward_new_flags(self):
-        sys.path.insert(0, str(ROOT / "mcp_server"))
-        import server as mcp_srv
+        try:
+            mcp_dir = str(ROOT / "mcp_server")
+            if mcp_dir not in sys.path:
+                sys.path.insert(0, mcp_dir)
+            import server as mcp_srv
+        except ImportError as exc:
+            self.skipTest(f"MCP server 可选依赖未安装：{exc}")
         args = mcp_srv._check_text_args(
             "ch01.md", max_avg_para=42, check_abstract_words=True,
         )
         self.assertIn("--max-avg-para", args)
         self.assertIn("42", args)
         self.assertIn("--check-abstract-words", args)
+
+
+if __name__ == "__main__":
+    unittest.main()
