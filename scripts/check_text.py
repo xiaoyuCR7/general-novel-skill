@@ -1292,8 +1292,8 @@ def deslop_score(text, words, whitelist):
     for line in lines:
         ln = strip_dialogue(line)
         for w in words:
-            if w in ln and not is_whitelisted(w, line, whitelist):
-                banned_count += ln.count(w)
+            if w in ln:
+                banned_count += len(find_non_whitelisted_spans(w, ln, whitelist))
     banned_density = banned_count / kilo
     score_banned = min(100.0, banned_density * 25.0)
 
@@ -1462,9 +1462,9 @@ def scan_degradation(text, words, whitelist):
     # ① 禁用词退化：同一禁用词 >3 次（叙述域，尊重白名单短语）
     for w in words:
         cnt = sum(
-            strip_dialogue(line).count(w)
+            len(find_non_whitelisted_spans(w, strip_dialogue(line), whitelist))
             for line in lines
-            if w in line and not is_whitelisted(w, line, whitelist)
+            if w in line
         )
         if cnt > 3:
             hits.append(("degradation-banned", f"禁用词退化：「{w}」出现 {cnt} 次",
@@ -1499,31 +1499,30 @@ def scan_degradation(text, words, whitelist):
         raw_para_lens = [len(re.sub(r"\s", "", p)) for p in paras]
         para_lens = [len(re.sub(r"\s", "", strip_dialogue(p))) for p in paras]
         has_dialogue = [bool(QUOTE_RE.search(p)) for p in paras]
-        max_para_run = 0
-        worst_span = (0, 0)
-        current_para_run = 1
+        runs = []
         run_start = 0
         for i in range(1, len(para_lens)):
-            if abs(para_lens[i] - para_lens[i - 1]) <= 5:
-                current_para_run += 1
-                if current_para_run > max_para_run:
-                    max_para_run = current_para_run
-                    worst_span = (run_start, i)
-            else:
-                current_para_run = 1
+            if abs(para_lens[i] - para_lens[i - 1]) > 5:
+                runs.append((run_start, i - 1))
                 run_start = i
-        if max_para_run >= 3:
-            rs, re_idx = worst_span
+        runs.append((run_start, len(para_lens) - 1))
+        max_nonexempt_run = 0
+        for rs, re_idx in runs:
+            run_len = re_idx - rs + 1
+            if run_len < 3:
+                continue
             span_raw_lens = raw_para_lens[rs:re_idx + 1]
             span_has_dialogue = any(has_dialogue[rs:re_idx + 1])
             healthy_dialogue_run = (
                 span_has_dialogue
-                and max_para_run < 5
+                and run_len < 5
                 and all(24 <= l <= 42 for l in span_raw_lens)
             )
-            if not healthy_dialogue_run:
-                hits.append(("degradation-paragraph", f"段落退化：连续 {max_para_run} 段长度差 ≤5 字",
-                             f"AI 生成的排比段落长度过于均匀（连续 ≥3 段差 ≤5 字）"))
+            if not healthy_dialogue_run and run_len > max_nonexempt_run:
+                max_nonexempt_run = run_len
+        if max_nonexempt_run >= 3:
+            hits.append(("degradation-paragraph", f"段落退化：连续 {max_nonexempt_run} 段长度差 ≤5 字",
+                         f"AI 生成的排比段落长度过于均匀（连续 ≥3 段差 ≤5 字）"))
 
     # ④ 情绪词退化：同一情绪词在全章出现 ≥4 次
     emotion_counts = {}
@@ -1685,9 +1684,9 @@ def print_gate_report(text, lines, words, whitelist, non_ws, style_exemptions=No
     text_lines = text.splitlines()
     for w in words:
         cnt = sum(
-            line.count(w)
+            len(find_non_whitelisted_spans(w, line, whitelist))
             for line in text_lines
-            if w in line and not is_whitelisted(w, line, whitelist)
+            if w in line
         )
         if cnt > 3:
             degradation.append((w, cnt))
@@ -2525,6 +2524,7 @@ def main():
         print(f"[FAIL] 字数超限：{non_ws} > 上限 {args.max_chars}")
         failed = True
 
+    abs_hits = scan_abstract_words(lines) if args.check_abstract_words else []
     if args.gate_report:
         stats = print_gate_report(
             text, lines, words, whitelist, non_ws, style_exemptions,
@@ -2532,16 +2532,14 @@ def main():
         )
         if stats["blocking"]:
             failed = True
-        if args.check_abstract_words:
-            abs_hits = scan_abstract_words(lines)
-            if abs_hits:
-                print("\n【现代抽象词泄漏检测】（advisory，对话域已豁免）")
-                print(f"  命中 {len(abs_hits)} 处：")
-                for ln, word, content, _ in abs_hits:
-                    preview = content if len(content) <= 60 else content[:60] + "..."
-                    print(f"    第{ln}行 [advisory] {word}：{preview}")
-                stats["advisory"] = stats.get("advisory", 0) + len(abs_hits)
-                stats["abstract_words_advisory"] = len(abs_hits)
+        if abs_hits:
+            print("\n【现代抽象词泄漏检测】（advisory，对话域已豁免）")
+            print(f"  命中 {len(abs_hits)} 处：")
+            for ln, word, content, _ in abs_hits:
+                preview = content if len(content) <= 60 else content[:60] + "..."
+                print(f"    第{ln}行 [advisory] {word}：{preview}")
+            stats["advisory"] = stats.get("advisory", 0) + len(abs_hits)
+            stats["abstract_words_advisory"] = len(abs_hits)
         if args.fail_on == "all" and stats["advisory"]:
             failed = True
     else:
@@ -2554,7 +2552,9 @@ def main():
                 + [(ln, "解释腔/工程词/拒绝语", f"{label}: {match}", line, "blocking")
                    for ln, _, label, match, line in blocking_hits]
                 + [(0, "文末窗口", f"{label}: {match}", "", "blocking")
-                   for label, match in trailer_hits])
+                   for label, match in trailer_hits]
+                + [(ln, "现代抽象词", word, content, "advisory")
+                   for ln, word, content, _ in abs_hits])
         if hits:
             n_blocking = sum(1 for h in hits if h[4] == "blocking")
             if n_blocking:

@@ -27,6 +27,7 @@ PLAN_SECTIONS = (
     "成长体系",
     "平台适配要点",
     "开篇要点",
+    "专属禁用词",
 )
 
 WRITE_SECTIONS = (

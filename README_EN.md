@@ -63,7 +63,7 @@ Say 「写一篇番茄短篇」 or 「写个盐言故事」 to start one.
 ## Scope and limits
 
 - 38 genre cards, 53 craft guides, 31 workflows (128 reference files total), and platform notes for major Chinese fiction platforms, loaded on demand.
-- 47 standard-library Python scripts (Python 3.8+) verify mechanical contracts (`scripts/tests/run_tests.py` + `scripts/skill_contract.py`); they do not judge literary quality, and a passing gate is not a claim that a chapter is good.
+- 48 standard-library Python scripts (Python 3.8+) verify mechanical contracts (`scripts/tests/run_tests.py` + `scripts/skill_contract.py`); they do not judge literary quality, and a passing gate is not a claim that a chapter is good.
 - Optional tooling: offline installers ([`install.sh`](install.sh) / [`install.ps1`](install.ps1)), local editing workbench (`scripts/dashboard.py`), 29 MCP tools ([`mcp_server/README.md`](mcp_server/README.md)), and multi-agent editorial roles ([`assets/agents/README.md`](assets/agents/README.md)).
 - The sample book is five chapters long and was drafted and checked by a single agent. It shows the workflow, not long-run consistency.
 

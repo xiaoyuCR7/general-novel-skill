@@ -64,6 +64,7 @@ TEST_MODULES = [
     "test_workflow_closure",
     "test_author_preferences",
     "test_skill_eval",
+    "test_v90_optimizations",
 ]
 
 # 测试目录与 scripts 目录

@@ -83,7 +83,7 @@ class TestSliceGenrePack(unittest.TestCase):
         plan_txt = sgp.slice_genre_pack(full, "plan")
         self.assertIn("## 读者契约", plan_txt)
         self.assertIn("## 节奏规范", plan_txt)
-        self.assertNotIn("## 专属禁用词", plan_txt)
+        self.assertIn("## 专属禁用词", plan_txt)
         self.assertLess(len(plan_txt), len(full))
 
         write_txt = sgp.slice_genre_pack(full, "write")
@@ -144,3 +144,85 @@ class TestVolumePacingQuota(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestCodeRabbitRegressions(unittest.TestCase):
+    def test_uncovered_span_count_in_deslop_and_degradation(self):
+        # 2 lines each containing both whitelisted 一丝不苟 and standalone 一丝 -> 2 real hits, not 4
+        txt = (
+            "他办事向来一丝不苟，眼角却闪过一丝冷意。\n"
+            "她记录得一丝不苟，嘴角仍带着一丝讽刺。\n"
+        )
+        detail, _, _ = check_text.deslop_score(txt, {"一丝"}, {"一丝不苟"})
+        self.assertEqual(detail["raw"]["banned_count"], 2)
+        deg = check_text.scan_degradation(txt, {"一丝"}, {"一丝不苟"})
+        self.assertFalse(any(h[0] == "degradation-banned" for h in deg), deg)
+
+    def test_dialogue_run_before_narration_run_still_flags_narration(self):
+        text = "\n\n".join([
+            "“你刚才说的那笔账，到底是谁经的手？”他抬眼问了一句。",
+            "“账本都在库房锁着，你自己去查便是。”周承端着茶杯冷笑。",
+            "“若今晚就查呢？你敢把丁字柜钥匙交出来？”沈砚向前一步。",
+            "风吹过廊柱，灯笼晃了两下，阴影落在石阶上。",
+            "他走进廊道查看两侧木柱上的刻痕，灰尘积得很厚。",
+            "他转身推开北窗观察院中落叶的动向，风声渐紧了。",
+            "他蹲下身子检查青砖缝里的铁屑残留，指尖发凉了。",
+        ])
+        hits = check_text.scan_degradation(text, set(), set())
+        self.assertTrue(any(h[0] == "degradation-paragraph" for h in hits), hits)
+
+    def test_check_abstract_words_without_gate_report(self):
+        import subprocess, tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".md", encoding="utf-8", delete=False) as f:
+            f.write("这一套商业闭环运行得很顺畅。\n")
+            tmp = Path(f.name)
+        try:
+            r = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "check_text.py"),
+                 str(tmp), "--check-abstract-words", "--fail-on", "all"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertNotEqual(r.returncode, 0, r.stdout)
+            self.assertIn("现代抽象词", r.stdout)
+            self.assertIn("闭环", r.stdout)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+    def test_pacing_rejects_invalid_history_envelope(self):
+        import subprocess, tempfile
+        for payload in ({"history": ["fast", "fast"]}, {"tiers": "fast"}):
+            with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as f:
+                json.dump(payload, f, ensure_ascii=False)
+                tmp = Path(f.name)
+            try:
+                r = subprocess.run(
+                    [sys.executable, str(ROOT / "scripts" / "anti_resolution_guard.py"),
+                     "pacing", str(tmp)],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(r.returncode, 2, f"{payload}: {r.stdout} {r.stderr}")
+            finally:
+                tmp.unlink(missing_ok=True)
+        for ok_payload in ([], {"tiers": []}):
+            with tempfile.NamedTemporaryFile("w", suffix=".json", encoding="utf-8", delete=False) as f:
+                json.dump(ok_payload, f, ensure_ascii=False)
+                tmp = Path(f.name)
+            try:
+                r = subprocess.run(
+                    [sys.executable, str(ROOT / "scripts" / "anti_resolution_guard.py"),
+                     "pacing", str(tmp)],
+                    capture_output=True, text=True, check=False,
+                )
+                self.assertEqual(r.returncode, 0, f"{ok_payload}: {r.stdout} {r.stderr}")
+            finally:
+                tmp.unlink(missing_ok=True)
+
+    def test_mcp_check_text_args_forward_new_flags(self):
+        sys.path.insert(0, str(ROOT / "mcp_server"))
+        import server as mcp_srv
+        args = mcp_srv._check_text_args(
+            "ch01.md", max_avg_para=42, check_abstract_words=True,
+        )
+        self.assertIn("--max-avg-para", args)
+        self.assertIn("42", args)
+        self.assertIn("--check-abstract-words", args)

@@ -55,7 +55,8 @@ def _run_script(name, args, book_dir=None):
 # ============ 纯函数参数适配器（供 MCP Tool 与单元测试共享） ============
 
 def _check_text_args(file_path, min_chars=2000, max_chars=3500, ledger=None,
-                     current_chapter=None, gate_report=False, deslop=False, plain_text=False):
+                     current_chapter=None, gate_report=False, deslop=False, plain_text=False,
+                     max_avg_para=None, check_abstract_words=False):
     args = [file_path, "--min-chars", str(min_chars), "--max-chars", str(max_chars)]
     if ledger:
         args.extend(["--ledger", ledger])
@@ -67,6 +68,10 @@ def _check_text_args(file_path, min_chars=2000, max_chars=3500, ledger=None,
         args.append("--deslop")
     if plain_text:
         args.append("--plain-text")
+    if max_avg_para is not None:
+        args.extend(["--max-avg-para", str(max_avg_para)])
+    if check_abstract_words:
+        args.append("--check-abstract-words")
     return args
 
 
@@ -616,6 +621,8 @@ class CheckTextInput(BaseModel):
     gate_report: bool = Field(default=False, description="是否生成门禁报告")
     deslop: bool = Field(default=False, description="是否启用去AI味模式")
     plain_text: bool = Field(default=False, description="按纯文本检查标题/Markdown残留")
+    max_avg_para: Optional[int] = Field(default=None, description="均段字数上限（如短篇传 42）", ge=1)
+    check_abstract_words: bool = Field(default=False, description="是否启用现代抽象词泄漏扫描（对话域豁免）")
 
 
 class StyleFingerprintInput(BaseModel):
@@ -993,6 +1000,7 @@ def create_mcp_server():
                 params.file_path, params.min_chars, params.max_chars,
                 params.ledger, params.current_chapter, params.gate_report,
                 params.deslop, params.plain_text,
+                params.max_avg_para, params.check_abstract_words,
             )
             return json.dumps(_run_script("check_text", args), indent=2)
         except Exception as e:

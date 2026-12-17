@@ -1449,7 +1449,13 @@ def main():
             return 2
         with open(hp, "r", encoding="utf-8-sig") as f:
             raw = json.load(f)
-        history = raw.get("tiers", []) if isinstance(raw, dict) else raw
+        if isinstance(raw, list):
+            history = raw
+        elif isinstance(raw, dict) and isinstance(raw.get("tiers"), list):
+            history = raw["tiers"]
+        else:
+            print("错误：节奏历史文件须为 JSON 数组，或包含列表字段 'tiers' 的 JSON 对象", file=sys.stderr)
+            return 2
         passed, violations, summary = check_volume_pacing_quota(
             history,
             max_fast_per_volume=args.max_fast,
