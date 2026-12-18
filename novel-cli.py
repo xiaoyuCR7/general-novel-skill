@@ -180,6 +180,11 @@ def cmd_beat(args):
     return run_script("beat_sheet_generator", args)
 
 
+def cmd_export(args):
+    """导出正文为 TXT 或 Markdown"""
+    return run_script("export_book", args)
+
+
 def cmd_normalize(args):
     """标点归一化"""
     if len(args) < 1:
@@ -330,6 +335,9 @@ novel-cli — general-novel-skill 统一命令行入口 v9.0.0
     gate-repair   门禁修复计划
                     novel-cli gate-repair "书名目录" --chapter 5
 
+    export        导出正文为 TXT 或 Markdown
+                    novel-cli export --book "书名目录" --format txt --toc
+
     normalize     标点归一化
                     novel-cli normalize "正文/第001章.md" --check
 
@@ -429,6 +437,7 @@ COMMANDS = {
     "beat": cmd_beat,
     "gate-repair": cmd_gate_repair,
     "normalize": cmd_normalize,
+    "export": cmd_export,      # 导出 TXT/MD
     "validate": cmd_validate,
     "package": cmd_package,     # 微Skill打包
     "mcp": cmd_mcp,

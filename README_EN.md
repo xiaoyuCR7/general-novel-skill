@@ -7,7 +7,7 @@ An open-source agent skill (**v9.0.0**) for Chinese web fiction — **long-form 
 [![Python](https://img.shields.io/badge/Python-3.8%2B%20stdlib-3776ab)](#scope-and-limits)
 [![Genres](https://img.shields.io/badge/genres-38%20pluggable-059669)](references/genres/INDEX.md)
 [![MCP](https://img.shields.io/badge/MCP-29%20tools-7c3aed)](mcp_server/README.md)
-[![Tests](https://img.shields.io/badge/tests-1278%20cases-0f766e)](#scope-and-limits)
+[![Tests](https://img.shields.io/badge/tests-1287%20cases-0f766e)](#scope-and-limits)
 [![License](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
 
 The skill itself, its reference files, and its sample book are written in Chinese. 中文说明见 [README.md](README.md)。
@@ -59,16 +59,16 @@ In a 2026-12-17 multi-round double-blind evaluation across **4 prompts × 6 open
 
 ## Delivery & export workflow
 
-This repository does **not** currently include a built-in `.epub` or `.txt` exporter CLI. The verified delivery path is:
+This repository includes a zero-dependency TXT/Markdown exporter CLI (`scripts/export_book.py` / `novel-cli.py export`; `.epub` conversion remains external). The verified delivery path is:
 
 1. **Final checks**: Chapters live as clean UTF-8 Markdown files (`正文/第001章.md`, `第002章.md`, ...), checked with `scripts/resume.py`, `scripts/check_text.py --gate-report`, `scripts/validate_tracking.py`, and `scripts/timeline_manager.py check`.
 2. **Publishing pack & cover brief**: [`references/workflow/publishing-pack.md`](references/workflow/publishing-pack.md) produces titles, mobile short/long synopses, tags, selling points, content warnings, and a structured cover brief. Cover images are only generated when explicitly requested and an image tool is available; otherwise the workflow explicitly reports no image was generated.
-3. **Publishing to platforms (manual step)**: Paste chapter text directly into Qidian / Fanqie / Jinjiang / Zhihu Salt author portals, or convert externally (e.g. Pandoc / Calibre) if you need `.txt` or `.epub` bundles.
+3. **Export TXT / Markdown (built-in CLI)**: Run `python scripts/export_book.py --book "demo/看见倒计时的骑手" --format txt --toc` (or `python novel-cli.py export --book "demo/看见倒计时的骑手" --format md --toc --chapters 1-3`) to merge chapters in natural order (including volume subdirectories) into `<book>/导出/` for pasting into Qidian / Fanqie / Jinjiang / Zhihu Salt. Use Pandoc / Calibre externally if you need `.epub` bundles.
 
 ## Scope and limits
 
 - 38 pluggable genre cards, 53 craft guides, 31 workflows (128 reference files total), loaded on demand.
-- 48 standard-library Python scripts (Python 3.8+) verify mechanical contracts (`scripts/tests/run_tests.py` + `scripts/skill_contract.py`); they do not judge literary quality, and a passing gate is not a claim that a chapter is good.
+- 49 standard-library Python scripts (Python 3.8+) verify mechanical contracts (`scripts/tests/run_tests.py` + `scripts/skill_contract.py`); they do not judge literary quality, and a passing gate is not a claim that a chapter is good.
 - Optional tooling: offline installers ([`install.sh`](install.sh) / [`install.ps1`](install.ps1)), local editing workbench (`scripts/dashboard.py`), 29 MCP tools ([`mcp_server/README.md`](mcp_server/README.md)), and multi-agent editorial roles ([`assets/agents/README.md`](assets/agents/README.md)).
 - The sample book is five chapters long and was drafted and checked by a single agent. It shows the workflow, not long-run consistency.
 

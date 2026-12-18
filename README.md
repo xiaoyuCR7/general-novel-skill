@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.8%2B%20stdlib-3776ab)](#安装)
 [![Genres](https://img.shields.io/badge/genres-38%20pluggable-059669)](references/genres/INDEX.md)
 [![MCP](https://img.shields.io/badge/MCP-29%20tools-7c3aed)](mcp_server/README.md)
-[![Tests](https://img.shields.io/badge/tests-1278%20cases-0f766e)](#测试套件scriptstests)
+[![Tests](https://img.shields.io/badge/tests-1287%20cases-0f766e)](#测试套件scriptstests)
 [![License](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
 
 English version: [README_EN.md](README_EN.md)（英文简介；skill 本体、参考文档与示例作品均为中文）
@@ -88,7 +88,7 @@ npx skills add xiaoyuCR7/general-novel-skill
 
 ## 交付与平台发文流程
 
-本仓库目前**不内置** `.epub` / `.txt` 一键打包导出 CLI，成稿交付按下列已验证流程完成：
+本仓库内置零依赖 TXT / Markdown 导出 CLI（`scripts/export_book.py` / `novel-cli.py export`；如需 `.epub` 请使用外部工具转换），成稿交付按下列已验证流程完成：
 
 1. **终检与标点规范**：章节正文为干净的 UTF-8 Markdown 文件（`正文/第001章.md`、`第002章.md`……），提交前已做标点归一化、门禁检查与台账核对：
    ```bash
@@ -98,7 +98,11 @@ npx skills add xiaoyuCR7/general-novel-skill
    python scripts/timeline_manager.py check "demo/看见倒计时的骑手"
    ```
 2. **上架物料与封面 brief**：按 [`references/workflow/publishing-pack.md`](references/workflow/publishing-pack.md) 产出书名候选、移动端短简介 / 长简介、标签、卖点、内容警告和封面 brief。**只有在你明确要求实际生成图片且当前会话确有图片工具时**才调用生成工具；否则仅交付结构化 prompt、尺寸与文字安全区，明确说明“未生成图片”。
-3. **复制到平台 / 格式转换（手动步骤）**：直接把 `正文/第NNN章.md` 的纯文本内容粘贴进起点 / 番茄 / 晋江 / 知乎盐言作家后台即可；若你需要 `.txt` 或 `.epub` 归档包，请使用外部编辑器或 Pandoc / Calibre 手动转换。
+3. **导出 TXT / Markdown（内置 CLI）**：使用 `scripts/export_book.py`（或 `novel-cli.py export`）将 `正文/` 按自然序（支持卷子目录）合并导出为适合起点 / 番茄 / 知乎盐言粘贴的干净 `.txt` 或 `.md`（默认输出至 `<书名目录>/导出/`）；若需 `.epub`，请使用 Pandoc / Calibre 手动转换：
+   ```bash
+   python scripts/export_book.py --book "demo/看见倒计时的骑手" --format txt --toc
+   python novel-cli.py export --book "demo/看见倒计时的骑手" --format md --toc --chapters 1-3
+   ```
 
 ## 支持范围
 
@@ -112,7 +116,7 @@ npx skills add xiaoyuCR7/general-novel-skill
 
 - 轻量意图路由、章意图契约、场景渲染、大纲不足时的 `outline_underfilled` 停止协议，以及正文与追踪的事务边界。
 - 本地 Dashboard 的路径隔离、revision 冲突保护、原子保存、备份和可恢复删除。
-- 48 个顶层 Python 脚本、128 份 reference（53 份 craft、31 份 workflow、38 张题材卡）、29 个 MCP tool；测试收集数（1278）由 `skill.json` 与发布契约核对。平台不支持的符号链接测试可能跳过，运行器分别报告通过、失败与跳过。
+- 49 个顶层 Python 脚本、128 份 reference（53 份 craft、31 份 workflow、38 张题材卡）、29 个 MCP tool；测试收集数（1287）由 `skill.json` 与发布契约核对。平台不支持的符号链接测试可能跳过，运行器分别报告通过、失败与跳过。
 - skill 契约、公开版本一致性、工作流闭环和关键文件事务均有确定性校验。
 - 限时场景的时间—行动闭环已验证：只使用合法时间来源，整体至少一项时间证据改变后续取舍、分工、顺序、风险判断或验收；主要耗时分支以授权动作中的过程进展、阻力变化或累计身体/环境反馈呈现窗口消耗。
 
