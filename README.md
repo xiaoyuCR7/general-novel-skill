@@ -249,7 +249,7 @@ cp assets/agents/*.md {书籍工程根}/.trae/agents/
 
 ## provenance
 
-- maintainer: 熊小雨
+- maintainer: Evan A. Xiong
 - version: 9.0.0
 - created: 2026-07-26
 - last_reviewed: 2026-12-17
