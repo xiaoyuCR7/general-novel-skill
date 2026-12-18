@@ -450,14 +450,55 @@ def load_whitelist(path):
     return words
 
 
+def _whitelisted_spans(word, line, whitelist):
+    """返回 line 中所有覆盖 word 的白名单复合短语字符区间 [(start, end), ...]。"""
+    spans = []
+    if not line or not word:
+        return spans
+    for wl in BUILTIN_PHRASE_WHITELIST.union(whitelist or ()):
+        if len(wl) <= len(word) or word not in wl or wl not in line:
+            continue
+        start = 0
+        while True:
+            idx = line.find(wl, start)
+            if idx == -1:
+                break
+            spans.append((idx, idx + len(wl)))
+            start = idx + 1
+    return spans
+
+
+def find_non_whitelisted_spans(word, line, whitelist=None):
+    """返回 line 中未被白名单复合词区间覆盖的 word 命中位置 [(start, end), ...]。"""
+    if not line or not word:
+        return []
+    if whitelist and word in whitelist:
+        return []
+    wl_spans = _whitelisted_spans(word, line, whitelist)
+    hits = []
+    start = 0
+    while True:
+        idx = line.find(word, start)
+        if idx == -1:
+            break
+        end = idx + len(word)
+        if not any(ws <= idx and end <= we for ws, we in wl_spans):
+            hits.append((idx, end))
+        start = idx + 1
+    return hits
+
+
 def is_whitelisted(word, line, whitelist):
-    """判断一处禁用词命中是否被白名单豁免（规则见 anti-ai-style.md）。"""
+    """判断一处禁用词命中是否被白名单豁免（按字符区间 span 精准判断）。
+
+    仅当 word 自身在 whitelist 中，或 line 中每一处 word 出现都被更长的
+    白名单复合短语区间覆盖时返回 True；同行若另有未豁免命中则返回 False。
+    """
     if whitelist and word in whitelist:
         return True
-    for wl in BUILTIN_PHRASE_WHITELIST.union(whitelist or ()):
-        if len(wl) > len(word) and word in wl and wl in line:
-            return True
-    return False
+    if word not in line:
+        return False
+    return len(find_non_whitelisted_spans(word, line, whitelist)) == 0
 
 
 def dialogue_tags(text):
@@ -570,11 +611,11 @@ def scan_lines(lines, words, whitelist=None, style_exemptions=None):
         narration = strip_dialogue(line)
         for w in words:
             if w in narration:
-                if is_whitelisted(w, line, whitelist):
+                if not find_non_whitelisted_spans(w, narration, whitelist):
                     continue
                 banned_hits.append((i, w, line.strip(), "blocking"))
             elif w in line:  # 仅对话内命中
-                if is_whitelisted(w, line, whitelist):
+                if not find_non_whitelisted_spans(w, line, whitelist):
                     continue
                 banned_hits.append((i, w, line.strip(), "advisory"))
         for pat, rule_id, label in TOXIC_PATTERNS:
@@ -588,6 +629,27 @@ def scan_lines(lines, words, whitelist=None, style_exemptions=None):
             if m2:
                 toxic_hits.append((i, rule_id, label, m2.group(0), line.strip(), "advisory"))
     return banned_hits, toxic_hits
+
+
+# 现代职场/工程抽象词泄漏检测（历史/古风/奇幻题材可选 advisory；对话域豁免）
+ABSTRACT_WORD_PATTERNS = (
+    "闭环", "机制", "协同", "痛点", "模型", "架构",
+    "赋能", "抓手", "颗粒度", "底层逻辑", "方法论", "复盘",
+)
+_ABSTRACT_WORD_RE = re.compile("|".join(re.escape(w) for w in ABSTRACT_WORD_PATTERNS))
+
+
+def scan_abstract_words(lines):
+    """扫描叙述域中泄漏的现代抽象/职场术语（对话域豁免）。
+
+    返回 [(行号, 命中词, 行内容, "advisory"), ...]。
+    """
+    hits = []
+    for i, line in enumerate(lines, 1):
+        narration = strip_dialogue(line)
+        for m in _ABSTRACT_WORD_RE.finditer(narration):
+            hits.append((i, m.group(0), line.strip(), "advisory"))
+    return hits
 
 
 def scan_gate_c(lines):
@@ -1230,8 +1292,8 @@ def deslop_score(text, words, whitelist):
     for line in lines:
         ln = strip_dialogue(line)
         for w in words:
-            if w in ln and not is_whitelisted(w, line, whitelist):
-                banned_count += ln.count(w)
+            if w in ln:
+                banned_count += len(find_non_whitelisted_spans(w, ln, whitelist))
     banned_density = banned_count / kilo
     score_banned = min(100.0, banned_density * 25.0)
 
@@ -1400,9 +1462,9 @@ def scan_degradation(text, words, whitelist):
     # ① 禁用词退化：同一禁用词 >3 次（叙述域，尊重白名单短语）
     for w in words:
         cnt = sum(
-            strip_dialogue(line).count(w)
+            len(find_non_whitelisted_spans(w, strip_dialogue(line), whitelist))
             for line in lines
-            if w in line and not is_whitelisted(w, line, whitelist)
+            if w in line
         )
         if cnt > 3:
             hits.append(("degradation-banned", f"禁用词退化：「{w}」出现 {cnt} 次",
@@ -1431,19 +1493,35 @@ def scan_degradation(text, words, whitelist):
                          f"同一句首模式 ≥4 句连排，句式单调退化"))
 
     # ③ 段落退化：连续 ≥3 段长度差 ≤5 字（AI 排比段落典型特征）
+    # 豁免竖屏健康区（24–42 字）内含对白的短节奏推进段，避免误伤自然对话交锋。
     paras = _split_body_paragraphs(text)
     if len(paras) >= 3:
+        raw_para_lens = [len(re.sub(r"\s", "", p)) for p in paras]
         para_lens = [len(re.sub(r"\s", "", strip_dialogue(p))) for p in paras]
-        max_para_run = 0
-        current_para_run = 1
+        has_dialogue = [bool(QUOTE_RE.search(p)) for p in paras]
+        runs = []
+        run_start = 0
         for i in range(1, len(para_lens)):
-            if abs(para_lens[i] - para_lens[i - 1]) <= 5:
-                current_para_run += 1
-                max_para_run = max(max_para_run, current_para_run)
-            else:
-                current_para_run = 1
-        if max_para_run >= 3:
-            hits.append(("degradation-paragraph", f"段落退化：连续 {max_para_run} 段长度差 ≤5 字",
+            if abs(para_lens[i] - para_lens[i - 1]) > 5:
+                runs.append((run_start, i - 1))
+                run_start = i
+        runs.append((run_start, len(para_lens) - 1))
+        max_nonexempt_run = 0
+        for rs, re_idx in runs:
+            run_len = re_idx - rs + 1
+            if run_len < 3:
+                continue
+            span_raw_lens = raw_para_lens[rs:re_idx + 1]
+            span_has_dialogue = any(has_dialogue[rs:re_idx + 1])
+            healthy_dialogue_run = (
+                span_has_dialogue
+                and run_len < 5
+                and all(24 <= l <= 42 for l in span_raw_lens)
+            )
+            if not healthy_dialogue_run and run_len > max_nonexempt_run:
+                max_nonexempt_run = run_len
+        if max_nonexempt_run >= 3:
+            hits.append(("degradation-paragraph", f"段落退化：连续 {max_nonexempt_run} 段长度差 ≤5 字",
                          f"AI 生成的排比段落长度过于均匀（连续 ≥3 段差 ≤5 字）"))
 
     # ④ 情绪词退化：同一情绪词在全章出现 ≥4 次
@@ -1606,9 +1684,9 @@ def print_gate_report(text, lines, words, whitelist, non_ws, style_exemptions=No
     text_lines = text.splitlines()
     for w in words:
         cnt = sum(
-            line.count(w)
+            len(find_non_whitelisted_spans(w, line, whitelist))
             for line in text_lines
-            if w in line and not is_whitelisted(w, line, whitelist)
+            if w in line
         )
         if cnt > 3:
             degradation.append((w, cnt))
@@ -1969,11 +2047,14 @@ def scan_ai_patterns(text, lines=None, words=None, whitelist=None, style_exempti
                      "advisory"))
 
     # 16. 段落节奏均一（advisory）
-    para_lens = [len(re.sub(r"\s", "", p)) for p in paras if p.strip()]
+    non_empty_paras = [p for p in paras if p.strip()]
+    para_lens = [len(re.sub(r"\s", "", p)) for p in non_empty_paras]
     if len(para_lens) >= 6:
         avg_len = sum(para_lens) / len(para_lens)
         deviation = sum(abs(l - avg_len) for l in para_lens) / len(para_lens)
-        if deviation < avg_len * 0.15 and avg_len > 20:
+        dialogue_ratio = sum(1 for p in non_empty_paras if QUOTE_RE.search(p)) / len(non_empty_paras)
+        in_healthy_dialogue_zone = (24 <= avg_len <= 42 and dialogue_ratio >= 0.30)
+        if deviation < avg_len * 0.15 and avg_len > 20 and not in_healthy_dialogue_zone:
             hits.append(("ai-para-rhythm-uniform",
                          f"段落节奏均一（平均偏差 {deviation:.0f} 字）",
                          f"平均段落 {avg_len:.0f} 字，偏差仅 {deviation/avg_len*100:.0f}%",
@@ -2300,6 +2381,8 @@ def main():
                     help="未通过口径：blocking=只计确定性命中（默认）；all=advisory 也计入")
     ap.add_argument("--max-avg-para", type=float, default=52.0,
                     help="竖屏均段长 advisory 告警阈值（默认 52.0 字，设为 0 关闭）")
+    ap.add_argument("--check-abstract-words", action="store_true",
+                    help="启用叙述域现代抽象/职场术语泄漏检测（古风/历史/严肃叙事建议开启，advisory）")
     ap.add_argument("--plain-text", action="store_true",
                     help="纯文本交付检查：连同首行标题一起检查残留 Markdown 标记")
     ap.add_argument("--gate-state", action="store_true",
@@ -2441,6 +2524,7 @@ def main():
         print(f"[FAIL] 字数超限：{non_ws} > 上限 {args.max_chars}")
         failed = True
 
+    abs_hits = scan_abstract_words(lines) if args.check_abstract_words else []
     if args.gate_report:
         stats = print_gate_report(
             text, lines, words, whitelist, non_ws, style_exemptions,
@@ -2448,6 +2532,14 @@ def main():
         )
         if stats["blocking"]:
             failed = True
+        if abs_hits:
+            print("\n【现代抽象词泄漏检测】（advisory，对话域已豁免）")
+            print(f"  命中 {len(abs_hits)} 处：")
+            for ln, word, content, _ in abs_hits:
+                preview = content if len(content) <= 60 else content[:60] + "..."
+                print(f"    第{ln}行 [advisory] {word}：{preview}")
+            stats["advisory"] = stats.get("advisory", 0) + len(abs_hits)
+            stats["abstract_words_advisory"] = len(abs_hits)
         if args.fail_on == "all" and stats["advisory"]:
             failed = True
     else:
@@ -2460,7 +2552,9 @@ def main():
                 + [(ln, "解释腔/工程词/拒绝语", f"{label}: {match}", line, "blocking")
                    for ln, _, label, match, line in blocking_hits]
                 + [(0, "文末窗口", f"{label}: {match}", "", "blocking")
-                   for label, match in trailer_hits])
+                   for label, match in trailer_hits]
+                + [(ln, "现代抽象词", word, content, "advisory")
+                   for ln, word, content, _ in abs_hits])
         if hits:
             n_blocking = sum(1 for h in hits if h[4] == "blocking")
             if n_blocking:

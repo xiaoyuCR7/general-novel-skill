@@ -1178,6 +1178,78 @@ def print_book_report(report):
 # CLI
 # =========================================================
 
+def check_volume_pacing_quota(history, max_fast_per_volume=3, max_consecutive_fast=1, min_slow_ratio=0.15):
+    """校验卷级快/中/慢节奏配额锁（防止连续快档透支张力或缺少缓冲慢档）。
+
+    Args:
+        history: 章节节奏列表，每项为字符串档位 ("slow"|"medium"|"fast")
+            或含 "tier" 键的 dict（如 {"chapter": 1, "tier": "fast"}）。
+        max_fast_per_volume: 单卷快档章节上限（默认 3）。
+        max_consecutive_fast: 连续快档章节上限（默认 1，即快档后必须接慢/中档）。
+        min_slow_ratio: 慢档占比下限（默认 0.15；样本 ≥5 章时触发）。
+
+    Returns:
+        (passed: bool, violations: list[dict], summary: dict)
+    """
+    valid = {"slow", "medium", "fast"}
+    tiers = []
+    for idx, item in enumerate(history or [], 1):
+        if isinstance(item, dict):
+            ch = item.get("chapter", idx)
+            tier = str(item.get("tier", "")).strip().lower()
+        else:
+            ch = idx
+            tier = str(item).strip().lower()
+        if tier in valid:
+            tiers.append((ch, tier))
+
+    counts = {"slow": 0, "medium": 0, "fast": 0}
+    for _, t in tiers:
+        counts[t] += 1
+
+    total = len(tiers)
+    violations = []
+
+    if counts["fast"] > max_fast_per_volume:
+        violations.append({
+            "type": "volume_fast_cap",
+            "severity": "error",
+            "description": f"卷内快档章节 {counts['fast']} 章，超过上限 {max_fast_per_volume} 章",
+        })
+
+    run = 0
+    for ch, t in tiers:
+        if t == "fast":
+            run += 1
+            if run > max_consecutive_fast:
+                violations.append({
+                    "type": "consecutive_fast",
+                    "severity": "error",
+                    "chapter": ch,
+                    "description": f"第 {ch} 章连续快档达 {run} 章（上限 {max_consecutive_fast}），须插入慢/中档缓冲",
+                })
+        else:
+            run = 0
+
+    slow_ratio = (counts["slow"] / total) if total else 0.0
+    if total >= 5 and slow_ratio < min_slow_ratio:
+        violations.append({
+            "type": "low_slow_ratio",
+            "severity": "warning",
+            "description": f"慢档占比 {slow_ratio:.1%}（{counts['slow']}/{total}），低于建议下限 {min_slow_ratio:.0%}",
+        })
+
+    has_error = any(v["severity"] == "error" for v in violations)
+    summary = {
+        "total": total,
+        "counts": counts,
+        "slow_ratio": round(slow_ratio, 3),
+        "max_fast_per_volume": max_fast_per_volume,
+        "max_consecutive_fast": max_consecutive_fast,
+        "min_slow_ratio": min_slow_ratio,
+    }
+    return (not has_error), violations, summary
+
 def main():
     _ensure_utf8()
 
@@ -1207,7 +1279,16 @@ def main():
     p_hooks.add_argument("chapter_file", help="章节文件路径")
     p_hooks.add_argument("--json", action="store_true", help="输出 JSON 格式结果")
 
-    # report 子命令
+    pacing_p = subparsers.add_parser(
+        "pacing", help="校验卷级快/中/慢节奏配额锁"
+    )
+    pacing_p.add_argument("history_json", help="节奏历史 JSON 文件路径（列表或含 tiers 键的对象）")
+    pacing_p.add_argument("--max-fast", type=int, default=3, help="单卷快档上限（默认 3）")
+    pacing_p.add_argument("--max-consecutive-fast", type=int, default=1, help="连续快档上限（默认 1）")
+    pacing_p.add_argument("--min-slow-ratio", type=float, default=0.15, help="慢档占比下限（默认 0.15）")
+    pacing_p.add_argument("--json", action="store_true", help="JSON 输出")
+
+        # report 子命令
     p_report = subparsers.add_parser("report", help="全书速决趋势报告")
     p_report.add_argument("book_dir", help="书籍目录路径")
     p_report.add_argument("--json", action="store_true", help="输出 JSON 格式结果")
@@ -1359,6 +1440,35 @@ def main():
             print_book_report(report)
 
         return 0 if report.get("passed", False) else 1
+
+    # ---- pacing ----
+    elif args.command == "pacing":
+        hp = args.history_json
+        if not os.path.isfile(hp):
+            print(f"错误：节奏历史文件不存在 {hp}", file=sys.stderr)
+            return 2
+        with open(hp, "r", encoding="utf-8-sig") as f:
+            raw = json.load(f)
+        if isinstance(raw, list):
+            history = raw
+        elif isinstance(raw, dict) and isinstance(raw.get("tiers"), list):
+            history = raw["tiers"]
+        else:
+            print("错误：节奏历史文件须为 JSON 数组，或包含列表字段 'tiers' 的 JSON 对象", file=sys.stderr)
+            return 2
+        passed, violations, summary = check_volume_pacing_quota(
+            history,
+            max_fast_per_volume=args.max_fast,
+            max_consecutive_fast=args.max_consecutive_fast,
+            min_slow_ratio=args.min_slow_ratio,
+        )
+        if args.json:
+            print(json.dumps({"passed": passed, "summary": summary, "violations": violations}, ensure_ascii=False, indent=2))
+        else:
+            print(f"卷级节奏校验：{'PASS' if passed else 'FAIL'} | {summary['counts']} | 慢档占比 {summary['slow_ratio']:.1%}")
+            for v in violations:
+                print(f"  [{v['severity']}] {v['description']}")
+        return 0 if passed else 1
 
     return 0
 

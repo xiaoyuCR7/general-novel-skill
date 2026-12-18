@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v9.0.0 (2026-12-17)
+
+- **白名单按字符偏移精准豁免（P0）**：`scripts/check_text.py` 新增 `_whitelisted_spans` / `find_non_whitelisted_spans`，重构 `is_whitelisted` 与 `scan_lines`；同行同时出现白名单复合短语与真实禁用词时不再整行盲豁免。
+- **起草卡对比句式与短篇拆段指引（P0）**：`references/craft/drafting-card.md` §6 补充「不是A，而是B」「一丝」及高压动作副词反→正替换对照，并明确短篇会议/取证对白按轮次拆段。
+- **竖屏短对白均段长告警校准（P1）**：`scripts/check_text.py` 对 24–42 字健康区间内含对白的短节奏段豁免 `degradation-paragraph`（`<5` 连排）与 `ai-para-rhythm-uniform` 误报；`short-story-loop.md` 与 `corpus-baseline.md` 统一固化 `--max-avg-para 42 --plain-text`。
+- **三层同轴诊断与四档详略体检（P1）**：`outline-system.md` 与 `quality-checklist.md` 新增「中期目标 × 认同感 × 同维度上位补偿」诊断及四档详略 /「删过程留结果」反向体检。
+- **题材卡分阶段切片、抽象词扫描与卷级节奏锁（P2）**：新增 `scripts/slice_genre_pack.py` 支持 `plan`/`write`/`all` 切片；`check_text.py` 新增 `scan_abstract_words` 与 `--check-abstract-words`（对话域豁免）；`anti_resolution_guard.py` 新增 `check_volume_pacing_quota` 与 `pacing` 子命令。
+
 ## v8.3.0 (2026-12-17)
 
 - **MCP Server（#1）**：修复 stdio 模式 stdout 污染、HTTP 传输方式与端口绑定，修正 14 个现有 tool 的 CLI 参数拼接并补齐 `novel_chapter_transaction`、`novel_tracking_delta`、`novel_timeline_manager`、`novel_author_preferences`、`novel_source_materialize` 共 29 个工具。

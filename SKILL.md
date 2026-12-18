@@ -4,7 +4,7 @@ description: 用于中文网文/网络小说的创作、续写、修订、分析
 license: MIT
 metadata:
   author: 熊小雨
-  version: 8.3.0
+  version: 9.0.0
   mcp_server: mcp_server/server.py
 ---
 
@@ -39,7 +39,7 @@ metadata:
 | 玄幻、修仙、武道、系统及其他超现实设定的设计/写作/审核 | 在当前动作工作流上加读 `references/craft/fictional-world.md` |
 
 请求组合多个模式、项目状态含糊或依赖不可用时，必须先读
-`references/workflow/task-router.md`。题材确定后只加载 `references/genres/INDEX.md` 匹配出的
+`references/workflow/task-router.md`。题材确定后按阶段切片加载（`python scripts/slice_genre_pack.py <题材卡> --stage plan|write`），只读 `references/genres/INDEX.md` 匹配出的
 一张主题材卡；只有交叉题材冲突确实影响当前决策时才补读第二张。
 
 口语说法对不上本表时，查 `references/workflow/commands.md`，只用来找对应关系。
