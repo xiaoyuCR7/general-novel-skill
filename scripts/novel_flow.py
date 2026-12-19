@@ -1157,12 +1157,14 @@ def cmd_report(book_dir: Path) -> str:
         for g in gates:
             try:
                 data = json.loads(read_file_safe(g))
+                if not isinstance(data, dict):
+                    raise ValueError("gate history payload must be a JSON object")
                 if data.get("passed"):
                     passed += 1
                 else:
                     failed += 1
-            except:
-                pass
+            except (OSError, json.JSONDecodeError, ValueError, TypeError) as exc:
+                print(f"[warn] skip unreadable gate history {g.name}: {exc}", file=sys.stderr)
         lines.append(f"\n## 门禁历史")
         lines.append(f"- 通过：{passed} 章")
         lines.append(f"- 未通过：{failed} 章")

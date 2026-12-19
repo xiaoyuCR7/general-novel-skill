@@ -18,7 +18,10 @@ SCRIPT_DIR = Path(__file__).resolve().parent.parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import io
+from contextlib import redirect_stderr
 from novel_flow import (
+    cmd_report,
     acquire_lock,
     release_lock,
     force_unlock,
@@ -407,6 +410,30 @@ class TestCheckTrackingSync(unittest.TestCase):
         (self.root / "追踪" / "章节摘要.md").write_text("### 第3章\n摘要", encoding="utf-8")
         result = check_tracking_sync(self.root, 5)
         self.assertFalse(result["章节摘要"])
+
+
+class TestCmdReportGateHistory(unittest.TestCase):
+    """测试 cmd_report 对损坏门禁历史 JSON 的容错处理。"""
+
+    def test_corrupted_and_non_dict_gate_history_warn_and_skip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            gate_dir = root / "追踪" / "门禁"
+            gate_dir.mkdir(parents=True)
+            (gate_dir / "gate_ch001.json").write_text('{"passed": true}', encoding="utf-8")
+            (gate_dir / "gate_ch002.json").write_text('{"passed": false}', encoding="utf-8")
+            (gate_dir / "gate_ch003.json").write_text("{corrupted", encoding="utf-8")
+            (gate_dir / "gate_ch004.json").write_text("[1, 2, 3]", encoding="utf-8")
+
+            stderr_buf = io.StringIO()
+            with redirect_stderr(stderr_buf):
+                report = cmd_report(root)
+
+            self.assertIn("通过：1 章", report)
+            self.assertIn("未通过：1 章", report)
+            err = stderr_buf.getvalue()
+            self.assertIn("gate_ch003.json", err)
+            self.assertIn("gate_ch004.json", err)
 
 
 if __name__ == "__main__":

@@ -474,8 +474,17 @@ def main(argv: Optional[List[str]] = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")
         except (AttributeError, OSError):
             pass
-    arguments = list(sys.argv[1:] if argv is None else argv)
-    root = Path(arguments[0]) if arguments else Path(".")
+    parser = argparse.ArgumentParser(
+        description="Deterministic contract checks for a repository SKILL.md file."
+    )
+    parser.add_argument(
+        "root",
+        nargs="?",
+        default=".",
+        help="Skill root directory to audit (default: current directory).",
+    )
+    args = parser.parse_args(argv)
+    root = Path(args.root)
     report = audit_skill(root)
     for error in report.errors:
         print("ERROR " + error)

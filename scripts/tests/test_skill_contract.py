@@ -2,6 +2,7 @@
 """Tests for the deterministic SKILL.md contract audit."""
 
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -584,6 +585,18 @@ class TestSkillContract(unittest.TestCase):
             self.assertNotIn(governance_term, content)
         skill_text = (root / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("references/craft/drafting-card.md", skill_text)
+
+    def test_cli_help_exits_zero(self):
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT_DIR / "skill_contract.py"), "--help"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn("usage:", proc.stdout.lower())
 
 
 if __name__ == "__main__":

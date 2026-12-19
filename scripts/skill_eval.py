@@ -122,7 +122,8 @@ def prepare_case(case_id, output, suite_path=None):
             handle.write(content)
     try:
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=str(ROOT),
-                                           stderr=subprocess.DEVNULL, text=True).strip()
+                                           stderr=subprocess.DEVNULL, text=True,
+                                           encoding="utf-8", errors="replace").strip()
     except (OSError, subprocess.CalledProcessError):
         revision = "unavailable"
     # A commit alone cannot identify a dirty worktree. Hash all behavior-bearing files.

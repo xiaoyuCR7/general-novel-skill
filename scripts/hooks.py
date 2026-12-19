@@ -592,7 +592,7 @@ def _extract_character_names_from_prose(book_root):
     common_words = {
         "这个", "那个", "什么", "怎么", "为什么", "可以", "已经", "因为", "所以",
         "如果", "虽然", "但是", "不过", "而且", "或者", "不是", "没有", "他们",
-        "自己", "这么", "那样", "这样", "那样", "一个", "两个", "三个",
+        "自己", "这么", "那样", "这样", "一个", "两个", "三个",
     }
     # 取出现 >=5 次的候选
     candidates = {name for name, cnt in name_counter.items()
