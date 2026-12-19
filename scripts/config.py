@@ -15,7 +15,7 @@ import os
 # Skill 版本
 # =============================================================================
 
-SKILL_VERSION = "9.0.0"
+SKILL_VERSION = "9.1.0"
 SKILL_NAME = "general-novel-skill"
 
 
@@ -104,7 +104,7 @@ MAX_RECENT_CHAPTERS_FOR_QUOTA = _env_int("MAX_RECENT_CHAPTERS_FOR_QUOTA", 3)
 # 事件矩阵单一来源（v7.0：收敛 rhythm_guard/event_matrix 两处重复定义）
 # =============================================================================
 # cooldown = 同型事件冷却章数；consecutive_limit = 同型事件连续出现上限；
-# quota = 映射到的 A/B/C 节奏配额（None 表示无映射）。
+# quota = 映射到的 A/B/C 档位节奏（None 表示无映射）。
 # 注意：本表「cooldown」与「节奏配额冷却 RHYTHM_COOLDOWN_CHAPTERS / rhythm_guard.QUOTA_COOLDOWN」
 # 是两个独立概念，不可混用——前者约束同型事件，后者约束 A/B/C 档位节奏。
 EVENT_META = {
