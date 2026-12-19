@@ -83,6 +83,7 @@ MICRO_SKILLS = {
         "name": "上下文管理器",
         "description": "创作上下文打包、前情摘要、实体状态",
         "scripts": ["context_manager.py"],
+        "packages": ["context_pkg"],
         "entry_script": "context_manager.py",
         "docs": ["references/workflow/task-router.md"],
         "category": "context",
