@@ -53,5 +53,39 @@ class TestSkillPackager(unittest.TestCase):
             self.assertNotIn("ModuleNotFoundError", proc.stderr)
 
 
+    def test_context_manager_bundles_context_pkg_and_runs_help(self):
+        """打包 context_manager 时应包含 scripts/context_pkg/ 且 context_manager.py --help 可直接运行。"""
+        with tempfile.TemporaryDirectory() as td:
+            pkg_dir = skill_packager.package_micro_skill(
+                "context_manager", Path(td), REPO_ROOT
+            )
+            pkg_context = pkg_dir / "scripts" / "context_pkg"
+            self.assertTrue(pkg_context.is_dir())
+            self.assertTrue((pkg_context / "__init__.py").is_file())
+
+            src_modules = {
+                p.name for p in (SCRIPTS_DIR / "context_pkg").glob("*.py")
+            }
+            dst_modules = {p.name for p in pkg_context.glob("*.py")}
+            self.assertEqual(src_modules, dst_modules)
+            self.assertFalse((pkg_context / "__pycache__").exists())
+
+            entry = pkg_dir / "scripts" / "context_manager.py"
+            proc = subprocess.run(
+                [sys.executable, str(entry), "--help"],
+                cwd=str(pkg_dir),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=30,
+            )
+            self.assertEqual(
+                proc.returncode,
+                0,
+                msg=f"context_manager.py --help failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}",
+            )
+            self.assertNotIn("ModuleNotFoundError", proc.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
