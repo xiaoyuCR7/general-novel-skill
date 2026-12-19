@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## v9.1.0 (2026-12-18)
+
+- **核心大脚本模块化拆分（阶段 2，#10 / #12 / #13 / #14 / #15）**：将 4 个超大单体脚本全部拆分为薄 CLI 入口 + 内聚子包（单文件均 ≤ 35 KB），保持 CLI 参数、stdout/stderr、退出码与 Python 导入完全向后兼容：
+  - `scripts/content_expander.py` → `scripts/content_expander_pkg/`（PR #10）
+  - `scripts/beat_sheet_generator.py` → `scripts/beat_sheet_pkg/`（PR #12）
+  - `scripts/context_manager.py` → `scripts/context_pkg/`（PR #13）
+  - `scripts/novel_flow.py` → `scripts/novel_flow_pkg/`（PR #15）
+  - 同步 `scripts/skill_packager.py` 以打包 `beat_sheet_pkg/`，新增 `rhythm_engine` 打包回归测试并将 `skill.json` `metadata.tests_count` 更新至 `1292`（PR #14）
+- **打包器文本校验与健壮性修复（阶段 1，#9 / #11）**：
+  - 修复打包器文本检查逻辑并补充测试（PR #9）
+  - 清理 P1 健壮性问题：补充损坏门禁历史 JSON 的 stderr 警告处理，合并后 `skill.json` `metadata.tests_count` 对齐至 `1290`（PR #11，替代 PR #8）
+- **发布元数据同步**：统一 `config.py`、`skill.json`、`SKILL.md`、`README.md`、`README_EN.md`、`novel-cli.py`、`CHANGELOG.md` 与 `test_release_contract.py` 至 `v9.1.0`（维护者：`Evan A. Xiong`），更新 README/README_EN 测试徽章至 `1292`。
+
 ## v9.0.0 (2026-12-17)
 
 - **白名单按字符偏移精准豁免（P0）**：`scripts/check_text.py` 新增 `_whitelisted_spans` / `find_non_whitelisted_spans`，重构 `is_whitelisted` 与 `scan_lines`；同行同时出现白名单复合短语与真实禁用词时不再整行盲豁免。
