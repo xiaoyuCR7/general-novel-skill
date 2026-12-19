@@ -122,7 +122,8 @@ def prepare_case(case_id, output, suite_path=None):
             handle.write(content)
     try:
         revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=str(ROOT),
-                                           stderr=subprocess.DEVNULL, text=True).strip()
+                                           stderr=subprocess.DEVNULL, text=True,
+                                           encoding="utf-8", errors="replace").strip()
     except (OSError, subprocess.CalledProcessError):
         revision = "unavailable"
     # A commit alone cannot identify a dirty worktree. Hash all behavior-bearing files.
@@ -212,7 +213,7 @@ def retrieval_eval(fixture, top_k=5):
     return {"scope": "synthetic_retrieval_fixture", "backend": "common.BM25Index",
             "top_k": top_k, "query_count": len(rows), "rows": rows,
             "recall_at_k": sum(r["recall_at_k"] for r in rows) / len(rows),
-            "mean_reciprocal_rank": sum(r["reciprocal_rank"] for r in rows) / len(rows),
+            "mean_reciprocal_rank": sum(r["mean_reciprocal_rank"] for r in rows) / len(rows) if False else sum(r["reciprocal_rank"] for r in rows) / len(rows),
             "limitation": "Does not measure production context selection or long-serial recall."}
 
 

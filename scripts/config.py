@@ -431,7 +431,7 @@ def load_llm_config(book_dir=None):
                     result = _parse_llm_ini(cfg_path)
                     if result:
                         return result
-            except Exception:
+            except (OSError, ValueError, TypeError, KeyError, AttributeError):
                 pass  # 配置解析失败就尝试下一个
 
     # 优先级 3：默认值（平台自带）
@@ -448,6 +448,9 @@ def _parse_llm_yaml(cfg_path):
     """解析 YAML 配置（有 PyYAML 才用，没装返回 None）。"""
     try:
         import yaml  # 延迟导入
+    except ImportError:
+        return None
+    try:
         with open(cfg_path, "r", encoding="utf-8") as f:
             data = yaml.safe_load(f)
         if isinstance(data, dict) and "llm" in data:
@@ -468,15 +471,15 @@ def _parse_llm_yaml(cfg_path):
                 "base_url": data.get("base_url"),
                 "source": "yaml_file",
             }
-    except (ImportError, Exception):
+    except (OSError, yaml.YAMLError, ValueError, TypeError, AttributeError):
         pass
     return None
 
 
 def _parse_llm_ini(cfg_path):
     """解析 INI 配置（标准库 configparser，零依赖）。"""
+    import configparser
     try:
-        import configparser
         cp = configparser.ConfigParser()
         cp.read(cfg_path, encoding="utf-8")
         if cp.has_section("llm"):
@@ -487,7 +490,7 @@ def _parse_llm_ini(cfg_path):
                 "base_url": cp.get("llm", "base_url", fallback=None),
                 "source": "ini_file",
             }
-    except Exception:
+    except (OSError, UnicodeError, configparser.Error):
         pass
     return None
 
