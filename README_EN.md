@@ -1,13 +1,13 @@
 # general-novel-skill
 
-An open-source agent skill (**v9.0.0**) for Chinese web fiction — **long-form serials and complete short stories** across Qidian (起点), Fanqie (番茄), Jinjiang (晋江), Feilu (飞卢), Zhihu Salt (知乎盐言), and Qimao Short (七猫短篇). Built with **38 pluggable genres**, **29 MCP tools**, and **zero-dependency Python 3.8+**. For serials, prose and five tracking tables commit together as a transaction with verbatim chapter excerpts; short stories run a five-beat arc ending on an action, not a moral.
+An open-source agent skill (**v9.1.0**) for Chinese web fiction — **long-form serials and complete short stories** across Qidian (起点), Fanqie (番茄), Jinjiang (晋江), Feilu (飞卢), Zhihu Salt (知乎盐言), and Qimao Short (七猫短篇). Built with **38 pluggable genres**, **29 MCP tools**, and **zero-dependency Python 3.8+**. For serials, prose and five tracking tables commit together as a transaction with verbatim chapter excerpts; short stories run a five-beat arc ending on an action, not a moral.
 
-[![Version](https://img.shields.io/badge/version-v9.0.0-2563eb)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v9.1.0-2563eb)](CHANGELOG.md)
 [![CI](https://github.com/xiaoyuCR7/general-novel-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyuCR7/general-novel-skill/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.8%2B%20stdlib-3776ab)](#scope-and-limits)
 [![Genres](https://img.shields.io/badge/genres-38%20pluggable-059669)](references/genres/INDEX.md)
 [![MCP](https://img.shields.io/badge/MCP-29%20tools-7c3aed)](mcp_server/README.md)
-[![Tests](https://img.shields.io/badge/tests-1287%20cases-0f766e)](#scope-and-limits)
+[![Tests](https://img.shields.io/badge/tests-1292%20cases-0f766e)](#scope-and-limits)
 [![License](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
 
 The skill itself, its reference files, and its sample book are written in Chinese. 中文说明见 [README.md](README.md)。
