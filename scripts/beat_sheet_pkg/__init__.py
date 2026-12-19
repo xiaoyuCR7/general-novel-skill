@@ -1,0 +1,96 @@
+# -*- coding: utf-8 -*-
+"""beat_sheet_pkg — Beat Sheet（分镜表）生成器子包（纯标准库，无第三方依赖）。"""
+
+from .constants import (
+    BEAT_SHEET_DIR,
+    EMOTION_KEYWORDS,
+    PACE_LEVELS,
+    SCENE_BREAK_MARKERS,
+    SCENE_TYPE_KEYWORDS,
+    VERSION,
+)
+from .expander import (
+    _generate_expand_prompt,
+    _lookup_char_state,
+    cmd_expand,
+    get_emotion_techniques,
+    get_emotion_transition,
+)
+from .generator import (
+    _check_char_distribution,
+    _check_emotion_flow,
+    _extract_hook,
+    _generate_beat_name,
+    _infer_next_emotion,
+    cmd_generate,
+)
+from .io_utils import (
+    count_chinese_chars,
+    find_book_dir,
+    find_manuscript_file,
+    find_outline_file,
+    load_json,
+    read_text,
+    save_json,
+)
+from .parser import (
+    allocate_chars_by_complexity,
+    detect_scene_breaks,
+    extract_chapter_title,
+    extract_emotion_from_text,
+    extract_key_elements,
+    extract_pace_level,
+    extract_scene_type_from_text,
+    extract_target_chars,
+    parse_outline_sections,
+)
+from .validator import (
+    _check_beat_coverage,
+    _check_char_distribution_validation,
+    _check_emotion_curve_validation,
+    _extract_match_keywords,
+    _segment_manuscript_by_beats,
+    cmd_validate,
+)
+
+__all__ = [
+    "BEAT_SHEET_DIR",
+    "EMOTION_KEYWORDS",
+    "PACE_LEVELS",
+    "SCENE_BREAK_MARKERS",
+    "SCENE_TYPE_KEYWORDS",
+    "VERSION",
+    "_check_beat_coverage",
+    "_check_char_distribution",
+    "_check_char_distribution_validation",
+    "_check_emotion_curve_validation",
+    "_check_emotion_flow",
+    "_extract_hook",
+    "_extract_match_keywords",
+    "_generate_beat_name",
+    "_generate_expand_prompt",
+    "_infer_next_emotion",
+    "_lookup_char_state",
+    "_segment_manuscript_by_beats",
+    "allocate_chars_by_complexity",
+    "cmd_expand",
+    "cmd_generate",
+    "cmd_validate",
+    "count_chinese_chars",
+    "detect_scene_breaks",
+    "extract_chapter_title",
+    "extract_emotion_from_text",
+    "extract_key_elements",
+    "extract_pace_level",
+    "extract_scene_type_from_text",
+    "extract_target_chars",
+    "find_book_dir",
+    "find_manuscript_file",
+    "find_outline_file",
+    "get_emotion_techniques",
+    "get_emotion_transition",
+    "load_json",
+    "parse_outline_sections",
+    "read_text",
+    "save_json",
+]
