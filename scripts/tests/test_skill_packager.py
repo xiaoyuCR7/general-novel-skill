@@ -87,5 +87,39 @@ class TestSkillPackager(unittest.TestCase):
             self.assertNotIn("ModuleNotFoundError", proc.stderr)
 
 
+    def test_rhythm_engine_bundles_beat_sheet_pkg_and_runs_help(self):
+        """打包 rhythm_engine 时应包含 scripts/beat_sheet_pkg/ 且 beat_sheet_generator.py --help 可直接运行。"""
+        with tempfile.TemporaryDirectory() as td:
+            pkg_dir = skill_packager.package_micro_skill(
+                "rhythm_engine", Path(td), REPO_ROOT
+            )
+            pkg_beat_sheet = pkg_dir / "scripts" / "beat_sheet_pkg"
+            self.assertTrue(pkg_beat_sheet.is_dir())
+            self.assertTrue((pkg_beat_sheet / "__init__.py").is_file())
+
+            src_modules = {
+                p.name for p in (SCRIPTS_DIR / "beat_sheet_pkg").glob("*.py")
+            }
+            dst_modules = {p.name for p in pkg_beat_sheet.glob("*.py")}
+            self.assertEqual(src_modules, dst_modules)
+            self.assertFalse((pkg_beat_sheet / "__pycache__").exists())
+
+            entry = pkg_dir / "scripts" / "beat_sheet_generator.py"
+            proc = subprocess.run(
+                [sys.executable, str(entry), "--help"],
+                cwd=str(pkg_dir),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=30,
+            )
+            self.assertEqual(
+                proc.returncode,
+                0,
+                msg=f"beat_sheet_generator.py --help failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}",
+            )
+            self.assertNotIn("ModuleNotFoundError", proc.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

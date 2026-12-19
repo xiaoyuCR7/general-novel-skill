@@ -75,6 +75,7 @@ MICRO_SKILLS = {
         "name": "节奏引擎",
         "description": "节奏配额检查、节拍表生成、事件矩阵",
         "scripts": ["rhythm_guard.py", "beat_sheet_generator.py", "event_matrix.py"],
+        "packages": ["beat_sheet_pkg"],
         "entry_script": "rhythm_guard.py",
         "docs": ["references/craft/pacing-and-hooks.md", "references/craft/reverse-brake.md"],
         "category": "rhythm",
