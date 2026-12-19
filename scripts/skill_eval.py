@@ -213,7 +213,7 @@ def retrieval_eval(fixture, top_k=5):
     return {"scope": "synthetic_retrieval_fixture", "backend": "common.BM25Index",
             "top_k": top_k, "query_count": len(rows), "rows": rows,
             "recall_at_k": sum(r["recall_at_k"] for r in rows) / len(rows),
-            "mean_reciprocal_rank": sum(r["mean_reciprocal_rank"] for r in rows) / len(rows) if False else sum(r["reciprocal_rank"] for r in rows) / len(rows),
+            "mean_reciprocal_rank": sum(r["reciprocal_rank"] for r in rows) / len(rows),
             "limitation": "Does not measure production context selection or long-serial recall."}
 
 
