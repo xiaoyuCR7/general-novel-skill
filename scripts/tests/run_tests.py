@@ -66,6 +66,7 @@ TEST_MODULES = [
     "test_skill_eval",
     "test_v90_optimizations",
     "test_export_book",
+    "test_skill_packager",
 ]
 
 # 测试目录与 scripts 目录
