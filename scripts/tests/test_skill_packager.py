@@ -42,6 +42,7 @@ class TestSkillPackager(unittest.TestCase):
                 cwd=str(pkg_dir),
                 capture_output=True,
                 text=True,
+                encoding="utf-8",
                 timeout=30,
             )
             self.assertEqual(
