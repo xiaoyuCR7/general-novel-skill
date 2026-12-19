@@ -50,6 +50,7 @@ MICRO_SKILLS = {
         "name": "小说质量检查器",
         "description": "7 Gate门禁检查、AI味检测、风格指纹分析",
         "scripts": ["check_text.py", "style_fingerprint.py", "static_check.py"],
+        "packages": ["text_checks"],
         "entry_script": "check_text.py",
         "docs": ["references/craft/anti-ai-style.md", "references/craft/quality-checklist.md"],
         "category": "quality",
@@ -191,6 +192,18 @@ def package_micro_skill(skill_id: str, output_dir: Path,
         if not src.exists():
             raise FileNotFoundError(f"微Skill {skill_id} 缺少脚本: {src}")
         shutil.copy2(src, scripts_dir / script_name)
+
+    # Skill依赖的本地子包（如 text_checks/）
+    for pkg_name in skill_def.get("packages", []):
+        src = skill_root / "scripts" / pkg_name
+        if not src.is_dir():
+            raise FileNotFoundError(f"微Skill {skill_id} 缺少子包: {src}")
+        shutil.copytree(
+            src,
+            scripts_dir / pkg_name,
+            dirs_exist_ok=True,
+            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"),
+        )
 
     # 复制声明的参考文档
     for doc_rel in skill_def.get("docs", []):

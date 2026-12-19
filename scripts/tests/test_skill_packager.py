@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""test_skill_packager.py — skill_packager.py 回归测试。"""
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+TESTS_DIR = Path(__file__).resolve().parent
+SCRIPTS_DIR = TESTS_DIR.parent
+REPO_ROOT = SCRIPTS_DIR.parent
+
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import skill_packager
+
+
+class TestSkillPackager(unittest.TestCase):
+    def test_quality_checker_bundles_text_checks_and_runs_help(self):
+        """打包 quality_checker 时应包含 scripts/text_checks/ 且 check_text.py --help 可直接运行。"""
+        with tempfile.TemporaryDirectory() as td:
+            pkg_dir = skill_packager.package_micro_skill(
+                "quality_checker", Path(td), REPO_ROOT
+            )
+            pkg_text_checks = pkg_dir / "scripts" / "text_checks"
+            self.assertTrue(pkg_text_checks.is_dir())
+            self.assertTrue((pkg_text_checks / "__init__.py").is_file())
+
+            src_modules = {
+                p.name for p in (SCRIPTS_DIR / "text_checks").glob("*.py")
+            }
+            dst_modules = {p.name for p in pkg_text_checks.glob("*.py")}
+            self.assertEqual(src_modules, dst_modules)
+            self.assertFalse((pkg_text_checks / "__pycache__").exists())
+
+            entry = pkg_dir / "scripts" / "check_text.py"
+            proc = subprocess.run(
+                [sys.executable, str(entry), "--help"],
+                cwd=str(pkg_dir),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=30,
+            )
+            self.assertEqual(
+                proc.returncode,
+                0,
+                msg=f"check_text.py --help failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}",
+            )
+            self.assertNotIn("ModuleNotFoundError", proc.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
