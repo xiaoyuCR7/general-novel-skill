@@ -1,11 +1,11 @@
 # general-novel-skill
 
-An open-source agent skill (**v9.1.0**) for Chinese web fiction — **long-form serials and complete short stories** across Qidian (起点), Fanqie (番茄), Jinjiang (晋江), Feilu (飞卢), Zhihu Salt (知乎盐言), and Qimao Short (七猫短篇). Built with **38 pluggable genres**, **29 MCP tools**, and **zero-dependency Python 3.8+**. For serials, prose and five tracking tables commit together as a transaction with verbatim chapter excerpts; short stories run a five-beat arc ending on an action, not a moral.
+An open-source agent skill (**v9.1.0**) for Chinese web fiction — **long-form serials and complete short stories** across Qidian (起点), Fanqie (番茄), Jinjiang (晋江), Feilu (飞卢), Zhihu Salt (知乎盐言), and Qimao Short (七猫短篇). Built with **42 pluggable genres**, **29 MCP tools**, and **zero-dependency Python 3.8+**. For serials, prose and five tracking tables commit together as a transaction with verbatim chapter excerpts; short stories run a five-beat arc ending on an action, not a moral.
 
 [![Version](https://img.shields.io/badge/version-v9.1.0-2563eb)](CHANGELOG.md)
 [![CI](https://github.com/xiaoyuCR7/general-novel-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyuCR7/general-novel-skill/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.8%2B%20stdlib-3776ab)](#scope-and-limits)
-[![Genres](https://img.shields.io/badge/genres-38%20pluggable-059669)](references/genres/INDEX.md)
+[![Genres](https://img.shields.io/badge/genres-42%20pluggable-059669)](references/genres/INDEX.md)
 [![MCP](https://img.shields.io/badge/MCP-29%20tools-7c3aed)](mcp_server/README.md)
 [![Tests](https://img.shields.io/badge/tests-1292%20cases-0f766e)](#scope-and-limits)
 [![License](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
@@ -67,7 +67,7 @@ This repository includes a zero-dependency TXT/Markdown exporter CLI (`scripts/e
 
 ## Scope and limits
 
-- 38 pluggable genre cards, 53 craft guides, 31 workflows (128 reference files total), loaded on demand.
+- 42 pluggable genre cards, 53 craft guides, 31 workflows (132 reference files total), loaded on demand.
 - 49 standard-library Python scripts (Python 3.8+) verify mechanical contracts (`scripts/tests/run_tests.py` + `scripts/skill_contract.py`); they do not judge literary quality, and a passing gate is not a claim that a chapter is good.
 - Optional tooling: offline installers ([`install.sh`](install.sh) / [`install.ps1`](install.ps1)), local editing workbench (`scripts/dashboard.py`), 29 MCP tools ([`mcp_server/README.md`](mcp_server/README.md)), and multi-agent editorial roles ([`assets/agents/README.md`](assets/agents/README.md)).
 - The sample book is five chapters long and was drafted and checked by a single agent. It shows the workflow, not long-run consistency.
