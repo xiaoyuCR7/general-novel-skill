@@ -1,11 +1,11 @@
 # general-novel-skill
 
-写长篇网文与短篇小说的开源 agent skill（**v9.1.0**）：面向**起点、番茄、晋江、飞卢、知乎盐言、七猫短篇**，内置 **38 个可插拔题材**、**29 个 MCP tools**，零第三方依赖（纯 Python 3.8+）。长篇正文与五张追踪表同一事务提交，每条设定变更都附正文原文摘录；短篇走五段式，以情绪和反转收尾。
+写长篇网文与短篇小说的开源 agent skill（**v9.1.0**）：面向**起点、番茄、晋江、飞卢、知乎盐言、七猫短篇**，内置 **42 个可插拔题材**、**29 个 MCP tools**，零第三方依赖（纯 Python 3.8+）。长篇正文与五张追踪表同一事务提交，每条设定变更都附正文原文摘录；短篇走五段式，以情绪和反转收尾。
 
 [![Version](https://img.shields.io/badge/version-v9.1.0-2563eb)](CHANGELOG.md)
 [![CI](https://github.com/xiaoyuCR7/general-novel-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyuCR7/general-novel-skill/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.8%2B%20stdlib-3776ab)](#安装)
-[![Genres](https://img.shields.io/badge/genres-38%20pluggable-059669)](references/genres/INDEX.md)
+[![Genres](https://img.shields.io/badge/genres-42%20pluggable-059669)](references/genres/INDEX.md)
 [![MCP](https://img.shields.io/badge/MCP-29%20tools-7c3aed)](mcp_server/README.md)
 [![Tests](https://img.shields.io/badge/tests-1292%20cases-0f766e)](#测试套件scriptstests)
 [![License](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
@@ -106,7 +106,7 @@ npx skills add xiaoyuCR7/general-novel-skill
 
 ## 支持范围
 
-核心只装通用写作工艺（工作流 + 模板 + 禁区清单），题材规则（38 题材 + 九件事正文层规范）与平台规则（长篇番茄/起点/晋江/飞卢 + 短篇知乎盐言/番茄短篇/七猫短篇）做成可插拔参考文件，按需加载。
+核心只装通用写作工艺（工作流 + 模板 + 禁区清单），题材规则（42 题材 + 九件事正文层规范）与平台规则（长篇番茄/起点/晋江/飞卢 + 短篇知乎盐言/番茄短篇/七猫短篇）做成可插拔参考文件，按需加载。
 
 玄幻、修仙、武道、系统等题材按作品内设定创作与审核，允许复生、瞬移、无代价奖励等超现实机制，不把现实法律或科学作为剧情可行性的门槛。具体见 [虚构世界创作规则](references/craft/fictional-world.md)，6 个补充场景见 [评测集](evals/README.md)。
 
@@ -116,7 +116,7 @@ npx skills add xiaoyuCR7/general-novel-skill
 
 - 轻量意图路由、章意图契约、场景渲染、大纲不足时的 `outline_underfilled` 停止协议，以及正文与追踪的事务边界。
 - 本地 Dashboard 的路径隔离、revision 冲突保护、原子保存、备份和可恢复删除。
-- 49 个顶层 Python 脚本、128 份 reference（53 份 craft、31 份 workflow、38 张题材卡）、29 个 MCP tool；测试收集数（1292）由 `skill.json` 与发布契约核对。平台不支持的符号链接测试可能跳过，运行器分别报告通过、失败与跳过。
+- 49 个顶层 Python 脚本、132 份 reference（53 份 craft、31 份 workflow、42 张题材卡，含 4 张高频短篇赛道专卡）、29 个 MCP tool；测试收集数（1292）由 `skill.json` 与发布契约核对。平台不支持的符号链接测试可能跳过，运行器分别报告通过、失败与跳过。
 - skill 契约、公开版本一致性、工作流闭环和关键文件事务均有确定性校验。
 - 限时场景的时间—行动闭环已验证：只使用合法时间来源，整体至少一项时间证据改变后续取舍、分工、顺序、风险判断或验收；主要耗时分支以授权动作中的过程进展、阻力变化或累计身体/环境反馈呈现窗口消耗。
 
@@ -256,5 +256,5 @@ cp assets/agents/*.md {书籍工程根}/.trae/agents/
 - maintainer: Evan A. Xiong
 - version: 9.1.0
 - created: 2026-07-26
-- last_reviewed: 2026-12-18
+- last_reviewed: 2026-12-19
 - review_interval_days: 90

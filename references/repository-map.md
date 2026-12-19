@@ -96,10 +96,10 @@ general-novel-skill/
 │   │   ├── plot-special-topics.md   # 特殊题材处理（时间跳越/多POV/群戏/闪回/蒙太奇）
 │   │   ├── genre-formulas.md        # 题材写作公式（打脸/升级/拉情绪/悬疑揭秘/日常装逼）
 │   │   └── quality-checklist.md     # 全流程质量检查清单（开书前/大纲/写前/写后/卷末/发布前）
-│   ├── genres/               # 题材包（可插拔，38 题材 + 九件事正文层规范）
+│   ├── genres/               # 题材包（可插拔，42 题材 + 九件事正文层规范）
 │   │   ├── INDEX.md               # 路由 + 别名表 + 九件事说明
 │   │   ├── GENRE-PROSE-SPEC.md   # 题材卡九件事正文层规范
-│   │   └── {题材}.md × 38          # 每题材一张卡（12栏目+九件事）
+│   │   └── {题材}.md × 42          # 每题材一张卡（12栏目+九件事）
 │   └── platforms/            # 平台基线：长篇 + 短篇
 ├── assets/
 │   ├── templates/            # 书籍工程模板（20 个）
@@ -231,7 +231,7 @@ general-novel-skill/
 | **RAG 检索增强** | BM25 两级+增量索引+查询缓存+轻场景跳过+命中可解释+写前上下文建议 | `scripts/rag_retriever.py` |
 | **共享模块** | common.py 工具函数（I/O+文本+章节）+config.py 配置常量（目录+文件名+参数） | `scripts/common.py`、`scripts/config.py` |
 | **核心脚本测试套件** | 默认全量运行已登记模块；收集数由发布契约核验 | `scripts/tests/run_tests.py` |
-| 题材包可插拔（38题材 + 九件事） | 12栏目设定层 + 九件事正文层 | `genres/INDEX.md`、`genres/GENRE-PROSE-SPEC.md` |
+| 题材包可插拔（42题材 + 九件事） | 12栏目设定层 + 九件事正文层 | `genres/INDEX.md`、`genres/GENRE-PROSE-SPEC.md` |
 | 平台适配（长篇+短篇） | 长篇番茄/起点/晋江/飞卢 + 短篇知乎盐言/番茄短篇/七猫短篇 | `platforms/platform-guide.md` |
 | 一键开书骨架 | 一条命令建书籍工程目录 + 拷贝模板 | `scripts/init_book.py` |
 | 会话恢复 / 欠账门 | 开工先跑一次，把「写到哪/欠什么账/下一章是什么」说清 | `scripts/resume.py` |
@@ -245,4 +245,3 @@ general-novel-skill/
 | 跨书召回防污染 | 主一辅多 + 三道防线 + 预算控制 | `craft/cross-book-recall.md` |
 | 异源审核降级 | L1 多模型/L2 多会话/L3 同会话三级降级 + 防死循环 | `craft/review-rubric.md` |
 | 正文隔离 P0 触发器 | 6 类机器检测标记自动判定正文隔离违规 | `craft/editorial-team.md` |
-

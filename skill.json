@@ -1,7 +1,7 @@
 {
   "name": "general-novel-skill",
   "version": "9.1.0",
-  "description": "面向中文小说创作的可恢复创作系统（长篇 + 短篇）：以轻量意图路由、章意图契约、场景渲染内核和原子追踪事务协调开书、续写、修订、分析与发布。支持38题材、多平台适配。",
+  "description": "面向中文小说创作的可恢复创作系统（长篇 + 短篇）：以轻量意图路由、章意图契约、场景渲染内核和原子追踪事务协调开书、续写、修订、分析与发布。支持42题材、多平台适配。",
   "activation": {
     "patterns": [
       "/general-novel-skill",
@@ -59,14 +59,14 @@
     "homepage": "https://github.com/xiaoyuCR7/general-novel-skill",
     "repository": "https://github.com/xiaoyuCR7/general-novel-skill",
     "created": "2026-07-26",
-    "last_reviewed": "2026-12-18",
+    "last_reviewed": "2026-12-19",
     "review_interval_days": 90,
-    "genre_cards_count": 38,
+    "genre_cards_count": 42,
     "scripts_count": 49,
     "tests_count": 1292,
     "craft_files_count": 53,
     "workflow_files_count": 31,
-    "reference_files_count": 128
+    "reference_files_count": 132
   },
   "features": {
     "core_contracts": [

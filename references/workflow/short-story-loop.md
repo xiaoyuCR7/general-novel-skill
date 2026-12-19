@@ -16,7 +16,7 @@
 | 爽 | 想出口气 | 反转打脸，恶人得报 |
 | 恐 | 想后背发凉 | 真相揭开，无处可逃 |
 
-定情绪时同时定目标平台（见末尾平台适配）——平台决定字数区间与爽度基调。
+定情绪时同时定目标平台（见末尾平台适配）并按需加载对应的短篇赛道卡（`references/genres/duanpian-shiqing-dalian.md`、`duanpian-zhuiqi-hunlian.md`、`duanpian-xuanyi-fanzhuan.md`、`duanpian-naodong-nixi.md`，均含开篇 300 字钩子、五段式配比与结尾收束模板）——平台决定字数区间与爽度基调。
 情绪与平台不匹配（如「虐」配番茄短篇）= 投错胎，改其一。
 
 ## Step 2：选框架（五段式）
@@ -108,6 +108,10 @@ python scripts/check_text.py "正文/正文.md" --min-chars {平台下限} --max
 
 写完结尾句再过一遍 `check_text.py --max-avg-para 42 --plain-text --gate-report`，并**人工核查正文边界**确认彩蛋句/碎碎念已与正文分隔（`check_text.py` / `scan_trailer` 只扫描固定短语，无法自动校验位置；正文只能有点睛句）。
 任何结尾句超过上限（点睛>1 句、彩蛋>1 句、碎碎念>2 句）= 尾记，删。
+
+## Step 8：发布与封面物料（可选）
+
+定稿投稿前如需生成书名 A/B 变体、平台首屏导语、简介、标签或封面生成提示词，转入 `references/workflow/publishing-pack.md` 执行（不替代正文质量审核）。
 
 ## 短篇 vs 长篇的区别
 
