@@ -335,3 +335,27 @@ LOW_CONNECTIVE_MIN_NARRATION = 220
 LOW_CONNECTIVE_MIN_SENTENCES = 10
 LOW_CONNECTIVE_LONG_SENTENCE = 18
 LOW_CONNECTIVE_SIGNAL_RATIO = 0.30
+
+
+# 「没有X，只有Y」抽象情绪/概念词表（命中则保持 blocking，否则降级 advisory）
+NO_ONLY_ABSTRACT_RE = re.compile(
+    r"(?:怨恨|退路|恐惧|平静|怜悯|温情|希望|绝望|答案|意义|情感|情绪|"
+    r"犹豫|波澜|温度|灵魂|生机|尽头|选择|余地|错觉|伪装|修饰|安慰|"
+    r"怜惜|愧疚|慌乱|惧意|杀意|暖意|寒意|善意|恶意|怒意|悔意|痛楚|"
+    r"退缩|妥协|怜爱|同情|慈悲|救赎|宽恕|恨意|执念|念想|牵挂|顾虑|"
+    r"防备|戒心|破绽|退意|惧色|动摇|松动|波折|奇迹|侥幸|幻想|退让)"
+)
+
+# 中文正文混用英文直引号（"..." 内含汉字）
+EN_STRAIGHT_QUOTE_RE = re.compile(r'"[^"\n]*[\u4e00-\u9fff][^"\n]*"')
+
+
+def classify_no_only_severity(text, start, end):
+    """区分抽象情绪对照（blocking）与具象事实/感官对照（advisory）。"""
+    clause_end = len(text)
+    for sep in ("。", "！", "？", "!", "?", "\n"):
+        pos = text.find(sep, end)
+        if pos != -1 and pos < clause_end:
+            clause_end = pos
+    clause = text[start:min(clause_end, end + 24)]
+    return "blocking" if NO_ONLY_ABSTRACT_RE.search(clause) else "advisory"
