@@ -1,8 +1,8 @@
 # general-novel-skill
 
-写长篇网文与短篇小说的开源 agent skill（**v9.1.0**）：面向**起点、番茄、晋江、飞卢、知乎盐言、七猫短篇**，内置 **42 个可插拔题材**、**29 个 MCP tools**，零第三方依赖（纯 Python 3.8+）。长篇正文与五张追踪表同一事务提交，每条设定变更都附正文原文摘录；短篇走五段式，以情绪和反转收尾。
+写长篇网文与短篇小说的开源 agent skill（**v9.5.0**）：面向**起点、番茄、晋江、飞卢、知乎盐言、七猫短篇**，内置 **42 个可插拔题材**、**29 个 MCP tools**，零第三方依赖（纯 Python 3.8+）。长篇正文与五张追踪表同一事务提交，每条设定变更都附正文原文摘录；短篇走五段式，以情绪和反转收尾。
 
-[![Version](https://img.shields.io/badge/version-v9.1.0-2563eb)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v9.5.0-2563eb)](CHANGELOG.md)
 [![CI](https://github.com/xiaoyuCR7/general-novel-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyuCR7/general-novel-skill/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.8%2B%20stdlib-3776ab)](#安装)
 [![Genres](https://img.shields.io/badge/genres-42%20pluggable-059669)](references/genres/INDEX.md)
@@ -88,7 +88,7 @@ npx skills add xiaoyuCR7/general-novel-skill
 
 ## 交付与平台发文流程
 
-本仓库内置零依赖 TXT / Markdown 导出 CLI（`scripts/export_book.py` / `novel-cli.py export`；如需 `.epub` 请使用外部工具转换），成稿交付按下列已验证流程完成：
+本仓库内置零依赖 TXT / Markdown / DOCX / EPUB 导出 CLI（`scripts/export_book.py` / `novel-cli.py export`，纯 Python 标准库），成稿交付按下列已验证流程完成：
 
 1. **终检与标点规范**：章节正文为干净的 UTF-8 Markdown 文件（`正文/第001章.md`、`第002章.md`……），提交前已做标点归一化、门禁检查与台账核对：
    ```bash
@@ -98,7 +98,7 @@ npx skills add xiaoyuCR7/general-novel-skill
    python scripts/timeline_manager.py check "demo/看见倒计时的骑手"
    ```
 2. **上架物料与封面 brief**：按 [`references/workflow/publishing-pack.md`](references/workflow/publishing-pack.md) 产出书名候选、移动端短简介 / 长简介、标签、卖点、内容警告和封面 brief。**只有在你明确要求实际生成图片且当前会话确有图片工具时**才调用生成工具；否则仅交付结构化 prompt、尺寸与文字安全区，明确说明“未生成图片”。
-3. **导出 TXT / Markdown（内置 CLI）**：使用 `scripts/export_book.py`（或 `novel-cli.py export`）将 `正文/` 按自然序（支持卷子目录）合并导出为适合起点 / 番茄 / 知乎盐言粘贴的干净 `.txt` 或 `.md`（默认输出至 `<书名目录>/导出/`）；若需 `.epub`，请使用 Pandoc / Calibre 手动转换：
+3. **导出 TXT / Markdown / DOCX / EPUB（内置 CLI）**：使用 `scripts/export_book.py`（或 `novel-cli.py export`）将 `正文/` 按自然序（支持卷子目录）合并导出为 `.txt`、`.md`、`.docx` 或 `.epub`（默认输出至 `<书名目录>/导出/`）：
    ```bash
    python scripts/export_book.py --book "demo/看见倒计时的骑手" --format txt --toc
    python novel-cli.py export --book "demo/看见倒计时的骑手" --format md --toc --chapters 1-3
@@ -254,7 +254,7 @@ cp assets/agents/*.md {书籍工程根}/.trae/agents/
 ## provenance
 
 - maintainer: Evan A. Xiong
-- version: 9.1.0
+- version: 9.5.0
 - created: 2026-07-26
-- last_reviewed: 2026-12-19
+- last_reviewed: 2026-12-22
 - review_interval_days: 90
