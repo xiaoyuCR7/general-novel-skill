@@ -1,8 +1,8 @@
 # general-novel-skill
 
-An open-source agent skill (**v9.1.0**) for Chinese web fiction — **long-form serials and complete short stories** across Qidian (起点), Fanqie (番茄), Jinjiang (晋江), Feilu (飞卢), Zhihu Salt (知乎盐言), and Qimao Short (七猫短篇). Built with **42 pluggable genres**, **29 MCP tools**, and **zero-dependency Python 3.8+**. For serials, prose and five tracking tables commit together as a transaction with verbatim chapter excerpts; short stories run a five-beat arc ending on an action, not a moral.
+An open-source agent skill (**v9.5.0**) for Chinese web fiction — **long-form serials and complete short stories** across Qidian (起点), Fanqie (番茄), Jinjiang (晋江), Feilu (飞卢), Zhihu Salt (知乎盐言), and Qimao Short (七猫短篇). Built with **42 pluggable genres**, **29 MCP tools**, and **zero-dependency Python 3.8+**. For serials, prose and five tracking tables commit together as a transaction with verbatim chapter excerpts; short stories run a five-beat arc ending on an action, not a moral.
 
-[![Version](https://img.shields.io/badge/version-v9.1.0-2563eb)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-v9.5.0-2563eb)](CHANGELOG.md)
 [![CI](https://github.com/xiaoyuCR7/general-novel-skill/actions/workflows/ci.yml/badge.svg)](https://github.com/xiaoyuCR7/general-novel-skill/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.8%2B%20stdlib-3776ab)](#scope-and-limits)
 [![Genres](https://img.shields.io/badge/genres-42%20pluggable-059669)](references/genres/INDEX.md)
@@ -59,11 +59,11 @@ In a 2026-12-17 multi-round double-blind evaluation across **4 prompts × 6 open
 
 ## Delivery & export workflow
 
-This repository includes a zero-dependency TXT/Markdown exporter CLI (`scripts/export_book.py` / `novel-cli.py export`; `.epub` conversion remains external). The verified delivery path is:
+This repository includes a zero-dependency TXT/Markdown/DOCX/EPUB exporter CLI (`scripts/export_book.py` / `novel-cli.py export`, pure Python stdlib). The verified delivery path is:
 
 1. **Final checks**: Chapters live as clean UTF-8 Markdown files (`正文/第001章.md`, `第002章.md`, ...), checked with `scripts/resume.py`, `scripts/check_text.py --gate-report`, `scripts/validate_tracking.py`, and `scripts/timeline_manager.py check`.
 2. **Publishing pack & cover brief**: [`references/workflow/publishing-pack.md`](references/workflow/publishing-pack.md) produces titles, mobile short/long synopses, tags, selling points, content warnings, and a structured cover brief. Cover images are only generated when explicitly requested and an image tool is available; otherwise the workflow explicitly reports no image was generated.
-3. **Export TXT / Markdown (built-in CLI)**: Run `python scripts/export_book.py --book "demo/看见倒计时的骑手" --format txt --toc` (or `python novel-cli.py export --book "demo/看见倒计时的骑手" --format md --toc --chapters 1-3`) to merge chapters in natural order (including volume subdirectories) into `<book>/导出/` for pasting into Qidian / Fanqie / Jinjiang / Zhihu Salt. Use Pandoc / Calibre externally if you need `.epub` bundles.
+3. **Export TXT / Markdown / DOCX / EPUB (built-in CLI)**: Run `python scripts/export_book.py --book "demo/看见倒计时的骑手" --format txt --toc` (or `--format md` / `docx` / `epub` via `scripts/export_book.py` or `novel-cli.py export`) to merge chapters in natural order (including volume subdirectories) into `<book>/导出/`.
 
 ## Scope and limits
 

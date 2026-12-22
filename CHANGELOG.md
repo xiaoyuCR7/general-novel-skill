@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v9.5.0 (2026-12-22)
+
+- **UTF-8 编码与错误卫生（PR #18）**：补齐全部 72 处显式 `encoding="utf-8"` 调用，修复 `scripts/llm_writer.py` 静默异常吞没与错误响应解码，新增 AST 回归测试 `test_encoding_hygiene.py`（维护者：`Evan A. Xiong`）。
+- **打包器精简与规则去重（PR #19）**：`scripts/skill_packager.py` 排除 `scripts/tests/`、`__pycache__/`、`*.pyc` 与 `.pytest_cache/`；合并 `hooks.py` 与 `text_checks/rules.py` 的 5 个重叠规则 ID（单一事实来源）；修复 `scanners.py` 同行多命中检测（`pat.search` → `pat.finditer`），新增回归测试 `test_rule_dedup_and_multihit.py`。
+- **文本检查精度与中英混用引号检测（PR #20）**：细化 `no-only`（「没有 X，只有 Y」）严重度判定（抽象情绪对比保持 `blocking`，具象事实/感官对比降级为 `advisory`），升级 `gate_repair.py` 修复提示，新增中文正文英文直引号混用检测规则与 `test_check_text_precision.py`。
+- **长篇开篇钩子密度增强（PR #21）**：强化 `references/craft/genre-formulas.md` 及都市/悬疑/仙侠/科幻核心题材卡前 300 字商业钩子模板（「反常事件 + 即时损失/悬念 + 具象道具落点」），增强 `quality_score.py` 开篇冲突密度检测并新增 `test_opening_hook_density.py`。
+- **超大脚本模块化拆分（PR #22）**：将 `anti_resolution_guard.py`、`quality_score.py`、`story_graph.py` 拆分为内聚子包（单文件均 ≤ 25 KB）与薄 CLI 入口，保持 100% 向后兼容并同步 `skill_packager.py`。
+- **插件清单与零依赖 DOCX/EPUB 导出（PR #23）**：新增 `.claude-plugin/plugin.json` 与 `.clawhub/manifest.json`，`skill_packager.py` 打包 Claude 插件时包含 `.claude-plugin/`；`scripts/export_book.py` 新增纯标准库 `.docx`（OOXML）与 `.epub`（EPUB 3.0）导出格式及单元测试，同步 `tests_count` 至 `1312`。
+- **发布元数据同步（PR #24）**：统一 `config.py`、`skill.json`、`SKILL.md`、`README.md`、`README_EN.md`、`novel-cli.py`、`.claude-plugin/plugin.json`、`.clawhub/manifest.json`、`CHANGELOG.md` 与 `test_release_contract.py` 至 `v9.5.0`。
+
 ## v9.1.0 (2026-12-18)
 
 - **核心大脚本模块化拆分（阶段 2，#10 / #12 / #13 / #14 / #15）**：将 4 个超大单体脚本全部拆分为薄 CLI 入口 + 内聚子包（单文件均 ≤ 35 KB），保持 CLI 参数、stdout/stderr、退出码与 Python 导入完全向后兼容：
@@ -142,7 +152,7 @@
 
 ### 工程与验证
 
-- 默认 runner 纳入事务、Dashboard、契约、恢复、风格豁免与工作流闭环回归；测试收集数由 `skill.json` 与发布契约自动核对。
+- 默认 runner 纳入事务、Dashboard、契约、恢复、风格豁免与工作流闭环回归；测试收集数由 `skill.json` 与发布契约核对。
 - skill 契约、公开版本同步、完整测试和多版本语法检查进入 CI/发布流水线。
 
 ---

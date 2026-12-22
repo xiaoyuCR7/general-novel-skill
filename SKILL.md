@@ -4,7 +4,7 @@ description: 用于中文网文/网络小说的创作、续写、修订、分析
 license: MIT
 metadata:
   author: Evan A. Xiong
-  version: 9.1.0
+  version: 9.5.0
   mcp_server: mcp_server/server.py
 ---
 

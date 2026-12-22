@@ -281,7 +281,7 @@ def cmd_package(args):
 def show_help():
     """显示帮助"""
     print("""
-novel-cli — general-novel-skill 统一命令行入口 v9.1.0
+novel-cli — general-novel-skill 统一命令行入口 v9.5.0
 
 用法:
     python novel-cli.py <命令> [参数]
