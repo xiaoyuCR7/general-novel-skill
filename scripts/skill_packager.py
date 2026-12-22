@@ -258,7 +258,7 @@ def _generate_micro_skill_md(skill_id: str, skill_def: Dict[str, Any]) -> str:
         lines.append(f"- `{s}`")
     lines.append(f"")
     lines.append(f"## 依赖")
-    f""
+    lines.append(f"")
     lines.append(f"- Python 3.8+（仅标准库）")
     lines.append(f"- common.py / logger.py / config.py（已包含）")
     lines.append(f"")
