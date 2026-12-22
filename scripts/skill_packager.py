@@ -45,6 +45,11 @@ import config
 # =============================================================================
 
 # 每个微Skill对应一个独立的能力，可以单独发布
+# 打包忽略规则：排除测试目录与缓存文件
+_PLUGIN_COPY_IGNORE = shutil.ignore_patterns(
+    "tests", "__pycache__", "*.pyc", "*.pyo", ".pytest_cache"
+)
+
 MICRO_SKILLS = {
     "quality_checker": {
         "name": "小说质量检查器",
@@ -204,7 +209,7 @@ def package_micro_skill(skill_id: str, output_dir: Path,
             src,
             scripts_dir / pkg_name,
             dirs_exist_ok=True,
-            ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "*.pyo"),
+            ignore=_PLUGIN_COPY_IGNORE,
         )
 
     # 复制声明的参考文档
@@ -219,7 +224,7 @@ def package_micro_skill(skill_id: str, output_dir: Path,
     # 复制资源
     assets_src = skill_root / "assets"
     if assets_src.exists():
-        shutil.copytree(assets_src, skill_dir / "assets", dirs_exist_ok=True)
+        shutil.copytree(assets_src, skill_dir / "assets", dirs_exist_ok=True, ignore=_PLUGIN_COPY_IGNORE)
 
     # 生成SKILL.md
     skill_md = _generate_micro_skill_md(skill_id, skill_def)
@@ -253,7 +258,7 @@ def _generate_micro_skill_md(skill_id: str, skill_def: Dict[str, Any]) -> str:
         lines.append(f"- `{s}`")
     lines.append(f"")
     lines.append(f"## 依赖")
-    lines.append(f"")
+    f""
     lines.append(f"- Python 3.8+（仅标准库）")
     lines.append(f"- common.py / logger.py / config.py（已包含）")
     lines.append(f"")
@@ -330,7 +335,7 @@ def _generate_claude_skill(plugin_dir: Path, skill_root: Path):
     # 复制整个scripts目录
     scripts_src = skill_root / "scripts"
     if scripts_src.exists():
-        shutil.copytree(scripts_src, plugin_dir / "scripts", dirs_exist_ok=True)
+        shutil.copytree(scripts_src, plugin_dir / "scripts", dirs_exist_ok=True, ignore=_PLUGIN_COPY_IGNORE)
 
     # 复制SKILL.md（Claude的核心）
     skill_md_src = skill_root / "SKILL.md"
@@ -341,7 +346,7 @@ def _generate_claude_skill(plugin_dir: Path, skill_root: Path):
     for subdir in ("assets", "references"):
         src = skill_root / subdir
         if src.exists():
-            shutil.copytree(src, plugin_dir / subdir, dirs_exist_ok=True)
+            shutil.copytree(src, plugin_dir / subdir, dirs_exist_ok=True, ignore=_PLUGIN_COPY_IGNORE)
 
     # 生成pyproject.toml（Claude推荐）
     pyproject = f"""[project]
@@ -385,7 +390,7 @@ def _generate_cursor_rules(plugin_dir: Path, skill_root: Path):
     for subdir in ("scripts", "references", "assets"):
         src = skill_root / subdir
         if src.exists():
-            shutil.copytree(src, plugin_dir / subdir, dirs_exist_ok=True)
+            shutil.copytree(src, plugin_dir / subdir, dirs_exist_ok=True, ignore=_PLUGIN_COPY_IGNORE)
 
     # 生成.cursorrules文件（Cursor原生格式）
     skill_md_src = skill_root / "SKILL.md"
@@ -445,7 +450,7 @@ def _generate_trae_skill(plugin_dir: Path, skill_root: Path):
     for subdir in ("scripts", "references", "assets"):
         src = skill_root / subdir
         if src.exists():
-            shutil.copytree(src, plugin_dir / subdir, dirs_exist_ok=True)
+            shutil.copytree(src, plugin_dir / subdir, dirs_exist_ok=True, ignore=_PLUGIN_COPY_IGNORE)
 
     for f in ["SKILL.md", "skill.json", "novel-cli.py"]:
         src = skill_root / f
