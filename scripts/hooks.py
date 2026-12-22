@@ -39,19 +39,22 @@ CHAPTER_FILE_RE = re.compile(r"第\s*(\d+)\s*章")
 # 结尾终止标点
 ENDING_PUNCT = set("。！？!?\"」』…—~")
 
-# ---- check-prose 用到的毒句式（取最常见的 5 种，与 check_text.py 一致） ----
-QUICK_TOXIC_PATTERNS = [
-    (re.compile(r"不是[^。！？\n]{1,30}[，,][^。！？\n]{0,12}而是"),
-     "not-is-comparison", "「不是A，而是B」句式"),
-    (re.compile(r"没有[^。！？\n]{1,20}[，,]\s*只有"),
-     "no-only", "「没有X，只有Y」句式"),
-    (re.compile(r"(?:没有|无)[^。！？\n]{1,14}[，,](?:也)?(?:没有|无)[^。！？\n]{1,14}"),
-     "negation-parade", "否定排比（没有X，没有Y连排）"),
-    (re.compile(r"是[^。！？\n]{1,20}[，,]\s*(?:而)?不是[^。！？\n]{1,20}"),
-     "reverse-not-is", "反序对比（是A，不是B）"),
-    (re.compile(r"声音(?:不大|不高|很轻|轻柔|平静|平淡|低)[^。！？\n]{0,20}却"),
-     "voice-contrast", "音量反差腔（声音不大…却…）"),
-]
+# ---- check-prose 用到的毒句式（复用 text_checks/rules.py 单一真源） ----
+_HOOKS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _HOOKS_DIR not in sys.path:
+    sys.path.insert(0, _HOOKS_DIR)
+
+from text_checks.rules import TOXIC_PATTERNS as _SHARED_TOXIC_PATTERNS
+
+_QUICK_TOXIC_IDS = (
+    "not-is-comparison",
+    "no-only",
+    "negation-parade",
+    "reverse-not-is",
+    "voice-contrast",
+)
+_SHARED_TOXIC_BY_ID = {rule_id: (pat, rule_id, label) for pat, rule_id, label in _SHARED_TOXIC_PATTERNS}
+QUICK_TOXIC_PATTERNS = [_SHARED_TOXIC_BY_ID[rid] for rid in _QUICK_TOXIC_IDS if rid in _SHARED_TOXIC_BY_ID]
 
 # 工程词/元信息泄漏模式
 META_LEAK_PATTERNS = [
