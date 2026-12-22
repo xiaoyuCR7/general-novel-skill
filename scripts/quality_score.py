@@ -680,6 +680,33 @@ def score_emotional_impact(text: str) -> Dict[str, Any]:
 # 维度5：结构完整性评分
 # =========================================================
 
+OPENING_HOOK_WINDOW = 300
+OPENING_CONFLICT_RE = re.compile(
+    r"(?:但|然而|却|不料|突然|忽然|危机|危险|敌人|对手|失踪|尸体|警报|倒计时|"
+    r"催缴|退婚|封锁|停电|断电|欠债|被拒|辞退|炸裂|碎裂|血|刀|枪|抓|逼|砸|夺|"
+    r"抢|死|杀|跪|骂|冷笑|变故|异常|违约|罚|除名|锁死|失灵)"
+)
+
+
+def check_opening_hook_density(text: str, window: int = OPENING_HOOK_WINDOW) -> Dict[str, Any]:
+    """检测开篇前 300 字（非空白正文）的冲突/反常信号密度。"""
+    paras = split_paragraphs(text)
+    body = "".join(paras) if paras else text
+    compact = re.sub(r"\s+", "", body)
+    sample = compact[:window]
+    sample_len = len(sample)
+    hits = OPENING_CONFLICT_RE.findall(sample)
+    density = (len(hits) / sample_len * 100.0) if sample_len > 0 else 0.0
+    low_density = sample_len >= 120 and len(hits) == 0
+    return {
+        "window_chars": sample_len,
+        "conflict_hits": len(hits),
+        "conflict_density_per_100": round(density, 2),
+        "sample_terms": hits[:6],
+        "low_density": low_density,
+    }
+
+
 def score_structure(text: str) -> Dict[str, Any]:
     """维度5：结构完整性评分（承接→发展→结算→钩子四段式）。"""
     non_ws, cjk = count_chars(text)
@@ -721,9 +748,15 @@ def score_structure(text: str) -> Dict[str, Any]:
     has_cliffhanger = bool(re.search(r"突然|忽然|就在这时|却见|不料|此时", hook_text))
     has预告 = bool(re.search(r"明天|接下来|以后|未来|即将|将会|下一步", hook_text))
 
+    # 开篇前 300 字冲突/反常密度
+    opening_hook = check_opening_hook_density(text)
+
     # 评分
     score = 100.0
     issues = []
+
+    if opening_hook["low_density"]:
+        issues.append("前300字缺少冲突/反常信号（建议按「反常事件 + 即时损失/悬念 + 具象道具落点」切入）")
 
     if not has_context and not has_scene:
         score -= 10
@@ -769,6 +802,8 @@ def score_structure(text: str) -> Dict[str, Any]:
             "has_result": has_result,
             "has_suspense": has_suspense,
             "has_cliffhanger": has_cliffhanger,
+            "opening_conflict_hits": opening_hook["conflict_hits"],
+            "opening_conflict_density_per_100": opening_hook["conflict_density_per_100"],
         },
         "issues": issues,
     }

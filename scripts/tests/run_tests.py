@@ -70,6 +70,7 @@ TEST_MODULES = [
     "test_encoding_hygiene",
     "test_rule_dedup_and_multihit",
     "test_check_text_precision",
+    "test_opening_hook_density",
 ]
 
 # 测试目录与 scripts 目录
