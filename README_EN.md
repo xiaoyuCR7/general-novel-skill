@@ -7,7 +7,7 @@ An open-source agent skill (**v9.1.0**) for Chinese web fiction — **long-form 
 [![Python](https://img.shields.io/badge/Python-3.8%2B%20stdlib-3776ab)](#scope-and-limits)
 [![Genres](https://img.shields.io/badge/genres-42%20pluggable-059669)](references/genres/INDEX.md)
 [![MCP](https://img.shields.io/badge/MCP-29%20tools-7c3aed)](mcp_server/README.md)
-[![Tests](https://img.shields.io/badge/tests-1292%20cases-0f766e)](#scope-and-limits)
+[![Tests](https://img.shields.io/badge/tests-1294%20cases-0f766e)](#scope-and-limits)
 [![License](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
 
 The skill itself, its reference files, and its sample book are written in Chinese. 中文说明见 [README.md](README.md)。

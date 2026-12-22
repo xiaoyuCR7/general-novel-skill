@@ -56,8 +56,8 @@ class TestFindChapterFiles(unittest.TestCase):
 
     def test_find_and_sort(self):
         """按章号排序。"""
-        (self.root / "正文" / "第003章.md").write_text("c")
-        (self.root / "正文" / "第001章.md").write_text("a")
+        (self.root / "正文" / "第003章.md").write_text("c", encoding="utf-8")
+        (self.root / "正文" / "第001章.md").write_text("a", encoding="utf-8")
         chapters = _find_chapter_files(self.root)
         nums = [c[0] for c in chapters]
         self.assertEqual(nums, [1, 3])
