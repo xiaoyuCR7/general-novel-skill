@@ -157,7 +157,7 @@ def cmd_plot_suggest(args):
 def cmd_timeline(args):
     """章节时间线管理（build/check/viz/anchor/status）"""
     if len(args) < 1:
-        print("用法: novel-cli timeline <build|check/viz|anchor|status> <书名目录> [--chapter N] [--html]")
+        print("用法: novel-cli timeline <build|check|viz|anchor|status> <书名目录> [--chapter N] [--html]")
         return 1
     return run_script("timeline_manager", args)
 
