@@ -67,6 +67,7 @@ TEST_MODULES = [
     "test_v90_optimizations",
     "test_export_book",
     "test_skill_packager",
+    "test_encoding_hygiene",
 ]
 
 # 测试目录与 scripts 目录

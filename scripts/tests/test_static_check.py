@@ -78,9 +78,9 @@ class TestCollectChapterFiles(unittest.TestCase):
 
     def test_collect_and_sort(self):
         """按章号排序收集。"""
-        (self.root / "第003章.md").write_text("c")
-        (self.root / "第001章.md").write_text("a")
-        (self.root / "第010章.md").write_text("b")
+        (self.root / "第003章.md").write_text("c", encoding="utf-8")
+        (self.root / "第001章.md").write_text("a", encoding="utf-8")
+        (self.root / "第010章.md").write_text("b", encoding="utf-8")
         chapters = _collect_chapter_files(self.root)
         nums = [c[0] for c in chapters]
         self.assertEqual(nums, [1, 3, 10])
@@ -116,9 +116,9 @@ class TestGetCharacterNames(unittest.TestCase):
 
     def test_extract_names(self):
         """从文件名提取角色名。"""
-        (self.root / "张三.md").write_text("x")
-        (self.root / "李四_别名.md").write_text("x")
-        (self.root / "王五（外号）.md").write_text("x")
+        (self.root / "张三.md").write_text("x", encoding="utf-8")
+        (self.root / "李四_别名.md").write_text("x", encoding="utf-8")
+        (self.root / "王五（外号）.md").write_text("x", encoding="utf-8")
         names = _get_character_names_from_cards(self.root)
         self.assertIn("张三", names)
         self.assertIn("李四", names)
@@ -243,7 +243,7 @@ class TestCheckCharacter(unittest.TestCase):
 
     def test_character_consistency_pass(self):
         """正文角色都有人物卡时通过。"""
-        (self.root / "设定" / "角色" / "张三.md").write_text("x")
+        (self.root / "设定" / "角色" / "张三.md").write_text("x", encoding="utf-8")
         (self.root / "正文" / "第001章.md").write_text("张三走了出去。", encoding="utf-8")
         result = check_character(self.root, target_chapter=1)
         self.assertEqual(result.status, "PASS")

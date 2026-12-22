@@ -182,9 +182,11 @@ def cmd_write(book_root, args):
     except urllib.error.HTTPError as e:
         print(f"API 错误：HTTP {e.code} - {e.reason}", file=sys.stderr)
         try:
-            print(e.read().decode()[:500], file=sys.stderr)
-        except Exception:
-            pass
+            body = e.read().decode("utf-8", errors="replace")[:500]
+            if body:
+                print(body, file=sys.stderr)
+        except Exception as read_err:
+            print(f"无法读取错误响应体：{read_err}", file=sys.stderr)
         return 1
     except Exception as e:
         print(f"请求失败：{e}", file=sys.stderr)

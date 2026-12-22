@@ -380,9 +380,9 @@ class TestFindLatestChapter(unittest.TestCase):
 
     def test_finds_latest_chapter(self):
         """正确识别最新章号。"""
-        (self.root / "正文" / "第001章_开篇.md").write_text("a")
-        (self.root / "正文" / "第010章_发展.md").write_text("b")
-        (self.root / "正文" / "第005章_过渡.md").write_text("c")
+        (self.root / "正文" / "第001章_开篇.md").write_text("a", encoding="utf-8")
+        (self.root / "正文" / "第010章_发展.md").write_text("b", encoding="utf-8")
+        (self.root / "正文" / "第005章_过渡.md").write_text("c", encoding="utf-8")
         self.assertEqual(find_latest_chapter(self.root), 10)
 
 

@@ -73,9 +73,9 @@ class TestDetermineStage(unittest.TestCase):
 
     def test_estimate_from_chapter_files(self):
         """无总纲时从章纲文件数估算。"""
-        (self.root / "大纲" / "章纲_第001章.md").write_text("x")
-        (self.root / "大纲" / "章纲_第002章.md").write_text("x")
-        (self.root / "大纲" / "章纲_第003章.md").write_text("x")
+        (self.root / "大纲" / "章纲_第001章.md").write_text("x", encoding="utf-8")
+        (self.root / "大纲" / "章纲_第002章.md").write_text("x", encoding="utf-8")
+        (self.root / "大纲" / "章纲_第003章.md").write_text("x", encoding="utf-8")
         total = _estimate_total_chapters(self.root)
         self.assertEqual(total, 3)
 
