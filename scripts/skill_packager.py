@@ -343,8 +343,8 @@ def _generate_claude_skill(plugin_dir: Path, skill_root: Path):
     if skill_md_src.exists():
         shutil.copy2(skill_md_src, plugin_dir / "SKILL.md")
 
-    # 复制assets和references
-    for subdir in ("assets", "references"):
+    # 复制assets、references和.claude-plugin清单
+    for subdir in ("assets", "references", ".claude-plugin"):
         src = skill_root / subdir
         if src.exists():
             shutil.copytree(src, plugin_dir / subdir, dirs_exist_ok=True, ignore=_PLUGIN_COPY_IGNORE)

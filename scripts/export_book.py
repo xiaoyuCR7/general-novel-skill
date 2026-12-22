@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""export_book.py — 零依赖导出书籍正文为 TXT 或 Markdown（供平台发文/归档）。
+"""export_book.py — 零依赖导出书籍正文为 TXT、Markdown、DOCX 或 EPUB（纯标准库）。
 
 用法:
     python scripts/export_book.py --book "demo/看见倒计时的骑手"
@@ -12,6 +12,10 @@
 import argparse
 import re
 import sys
+import uuid
+import zipfile
+from datetime import datetime, timezone
+from xml.sax.saxutils import escape as xml_escape
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -317,6 +321,192 @@ def _default_output_path(book_dir: Path, fmt: str, chapters_spec: Optional[str])
     return book_dir / "导出" / filename
 
 
+def _docx_paragraph(text: str, style: Optional[str] = None) -> str:
+    ppr = f'<w:pPr><w:pStyle w:val="{style}"/></w:pPr>' if style else ""
+    escaped = xml_escape(text)
+    return f'<w:p>{ppr}<w:r><w:t xml:space="preserve">{escaped}</w:t></w:r></w:p>'
+
+
+def _write_docx(target: Path, book_title: str, entries: List[Dict], total_words: int, include_toc: bool) -> None:
+    """使用纯标准库 zipfile + OOXML 生成基础 .docx 文件。"""
+    paragraphs: List[str] = []
+    if include_toc:
+        paragraphs.append(_docx_paragraph(book_title, "Heading1"))
+        paragraphs.append(_docx_paragraph(f"章节数：{len(entries)} | 总字数：{total_words} 字"))
+        paragraphs.append(_docx_paragraph("目录", "Heading2"))
+        last_vol = None
+        has_volumes = any(e["volume"] for e in entries)
+        for e in entries:
+            if has_volumes and e["volume"] != last_vol:
+                last_vol = e["volume"]
+                paragraphs.append(_docx_paragraph(f"[{last_vol or '未分卷'}]"))
+            paragraphs.append(_docx_paragraph(f"{e['title']}（{e['word_count']} 字）"))
+
+    has_volumes = any(e["volume"] for e in entries)
+    last_vol = None
+    for e in entries:
+        if has_volumes and e["volume"] != last_vol:
+            last_vol = e["volume"]
+            if last_vol:
+                paragraphs.append(_docx_paragraph(last_vol, "Heading1"))
+        paragraphs.append(_docx_paragraph(e["title"], "Heading2"))
+        _, body = _extract_title_and_body(e["content"], e["title"])
+        for line in body.splitlines():
+            stripped = line.strip()
+            if stripped:
+                paragraphs.append(_docx_paragraph(stripped))
+
+    body_xml = "".join(paragraphs)
+    document_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        f'<w:body>{body_xml}<w:sectPr/></w:body></w:document>'
+    )
+    content_types_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        '<Default Extension="xml" ContentType="application/xml"/>'
+        '<Override PartName="/word/document.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+        '<Override PartName="/word/styles.xml" '
+        'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>'
+        '</Types>'
+    )
+    rels_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" '
+        'Target="word/document.xml"/>'
+        '</Relationships>'
+    )
+    doc_rels_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        '<Relationship Id="rId1" '
+        'Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" '
+        'Target="styles.xml"/>'
+        '</Relationships>'
+    )
+    styles_xml = (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        '<w:style w:type="paragraph" w:default="1" w:styleId="Normal">'
+        '<w:name w:val="Normal"/></w:style>'
+        '<w:style w:type="paragraph" w:styleId="Heading1">'
+        '<w:name w:val="heading 1"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr>'
+        '<w:rPr><w:b/><w:sz w:val="36"/></w:rPr></w:style>'
+        '<w:style w:type="paragraph" w:styleId="Heading2">'
+        '<w:name w:val="heading 2"/><w:pPr><w:outlineLvl w:val="1"/></w:pPr>'
+        '<w:rPr><w:b/><w:sz w:val="28"/></w:rPr></w:style>'
+        '</w:styles>'
+    )
+    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("[Content_Types].xml", content_types_xml.encode("utf-8"))
+        zf.writestr("_rels/.rels", rels_xml.encode("utf-8"))
+        zf.writestr("word/_rels/document.xml.rels", doc_rels_xml.encode("utf-8"))
+        zf.writestr("word/styles.xml", styles_xml.encode("utf-8"))
+        zf.writestr("word/document.xml", document_xml.encode("utf-8"))
+
+
+def _write_epub(target: Path, book_title: str, entries: List[Dict], total_words: int, include_toc: bool) -> None:
+    """使用纯标准库 zipfile + XHTML/OPF 生成 EPUB 3.0 电子书。"""
+    book_id = f"urn:uuid:{uuid.uuid4()}"
+    modified = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    esc_title = xml_escape(book_title)
+
+    container_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
+        '<rootfiles><rootfile full-path="OEBPS/content.opf" '
+        'media-type="application/oebps-package+xml"/></rootfiles></container>'
+    )
+    css = (
+        "body{font-family:serif;line-height:1.8;margin:1em;}"
+        "h1{font-size:1.5em;margin-top:1.2em;}"
+        "h2{font-size:1.25em;margin-top:1em;}"
+        "p{text-indent:2em;margin:0.5em 0;}"
+    )
+
+    manifest_items = [
+        '<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>',
+        '<item id="css" href="style.css" media-type="text/css"/>',
+    ]
+    spine_items: List[str] = []
+    nav_links: List[str] = []
+    chapter_files: List[Tuple[str, str]] = []
+
+    has_volumes = any(e["volume"] for e in entries)
+    last_vol = None
+    for idx, e in enumerate(entries, start=1):
+        fname = f"chap_{idx:03d}.xhtml"
+        item_id = f"chap{idx:03d}"
+        manifest_items.append(f'<item id="{item_id}" href="{fname}" media-type="application/xhtml+xml"/>')
+        spine_items.append(f'<itemref idref="{item_id}"/>')
+        esc_ch_title = xml_escape(e["title"])
+        label = f"{e['title']}（{e['word_count']} 字）" if include_toc else e["title"]
+        nav_links.append(f'<li><a href="{fname}">{xml_escape(label)}</a></li>')
+
+        body_parts: List[str] = []
+        if has_volumes and e["volume"] != last_vol:
+            last_vol = e["volume"]
+            if last_vol:
+                body_parts.append(f"<h1>{xml_escape(last_vol)}</h1>")
+        body_parts.append(f"<h2>{esc_ch_title}</h2>")
+        _, body = _extract_title_and_body(e["content"], e["title"])
+        for line in body.splitlines():
+            stripped = line.strip()
+            if stripped:
+                body_parts.append(f"<p>{xml_escape(stripped)}</p>")
+
+        chap_xhtml = (
+            '<?xml version="1.0" encoding="UTF-8"?>'
+            '<!DOCTYPE html>'
+            '<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="zh-CN">'
+            f'<head><meta charset="utf-8"/><title>{esc_ch_title}</title>'
+            '<link rel="stylesheet" type="text/css" href="style.css"/></head>'
+            f'<body>{"".join(body_parts)}</body></html>'
+        )
+        chapter_files.append((f"OEBPS/{fname}", chap_xhtml))
+
+    toc_meta = f"<p>章节数：{len(entries)} | 总字数：{total_words} 字</p>" if include_toc else ""
+    nav_xhtml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<!DOCTYPE html>'
+        '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="zh-CN">'
+        f'<head><meta charset="utf-8"/><title>{esc_title}</title>'
+        '<link rel="stylesheet" type="text/css" href="style.css"/></head>'
+        f'<body><h1>{esc_title}</h1>{toc_meta}'
+        f'<nav epub:type="toc" id="toc"><h2>目录</h2><ol>{"".join(nav_links)}</ol></nav>'
+        '</body></html>'
+    )
+    opf_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid">'
+        '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">'
+        f'<dc:identifier id="bookid">{book_id}</dc:identifier>'
+        f'<dc:title>{esc_title}</dc:title>'
+        '<dc:language>zh-CN</dc:language>'
+        f'<meta property="dcterms:modified">{modified}</meta>'
+        '</metadata>'
+        f'<manifest>{"".join(manifest_items)}</manifest>'
+        f'<spine>{"".join(spine_items)}</spine>'
+        '</package>'
+    )
+
+    with zipfile.ZipFile(target, "w") as zf:
+        # EPUB 规范要求 mimetype 为第一个条目且不压缩
+        zf.writestr("mimetype", b"application/epub+zip", compress_type=zipfile.ZIP_STORED)
+        zf.writestr("META-INF/container.xml", container_xml.encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)
+        zf.writestr("OEBPS/style.css", css.encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)
+        zf.writestr("OEBPS/nav.xhtml", nav_xhtml.encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)
+        zf.writestr("OEBPS/content.opf", opf_xml.encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)
+        for path_in_zip, content in chapter_files:
+            zf.writestr(path_in_zip, content.encode("utf-8"), compress_type=zipfile.ZIP_DEFLATED)
+
+
+
 def export_book(
     book_dir: Path,
     fmt: str = "txt",
@@ -327,8 +517,8 @@ def export_book(
 ) -> Dict:
     """执行导出并返回结果摘要 dict。"""
     fmt = fmt.lower()
-    if fmt not in ("txt", "md"):
-        raise ValueError(f"不支持的导出格式: {fmt}（仅支持 txt 或 md）")
+    if fmt not in ("txt", "md", "docx", "epub"):
+        raise ValueError(f"不支持的导出格式: {fmt}（仅支持 txt、md、docx 或 epub）")
 
     chapters = collect_chapters(book_dir)
 
@@ -338,7 +528,7 @@ def export_book(
         if not chapters:
             raise ValueError(f"未找到匹配范围 '{chapters_spec}' 的章节")
 
-    cleaner = clean_chapter_txt if fmt == "txt" else clean_chapter_md
+    cleaner = clean_chapter_md if fmt == "md" else clean_chapter_txt
     entries: List[Dict] = []
     total_words = 0
 
@@ -355,30 +545,36 @@ def export_book(
             "path": str(ch["path"]),
         })
 
-    parts: List[str] = []
-    if include_toc:
-        parts.append(_format_toc(book_dir.name, entries, total_words, fmt))
-
-    has_volumes = any(e["volume"] for e in entries)
-    last_vol = None
-    for e in entries:
-        if has_volumes and e["volume"] != last_vol:
-            last_vol = e["volume"]
-            if last_vol:
-                if fmt == "md":
-                    parts.append(f"# {last_vol}")
-                else:
-                    parts.append(last_vol)
-        parts.append(e["content"])
-
-    separator = "\n\n---\n\n" if fmt == "md" else "\n\n\n"
-    output_text = separator.join(parts) + "\n"
-
     target = output_path if output_path is not None else _default_output_path(book_dir, fmt, chapters_spec)
     target.parent.mkdir(parents=True, exist_ok=True)
-    newline = "\r\n" if crlf else "\n"
-    with open(target, "w", encoding="utf-8", newline=newline) as f:
-        f.write(output_text)
+
+    if fmt == "docx":
+        _write_docx(target, book_dir.name, entries, total_words, include_toc)
+    elif fmt == "epub":
+        _write_epub(target, book_dir.name, entries, total_words, include_toc)
+    else:
+        parts: List[str] = []
+        if include_toc:
+            parts.append(_format_toc(book_dir.name, entries, total_words, fmt))
+
+        has_volumes = any(e["volume"] for e in entries)
+        last_vol = None
+        for e in entries:
+            if has_volumes and e["volume"] != last_vol:
+                last_vol = e["volume"]
+                if last_vol:
+                    if fmt == "md":
+                        parts.append(f"# {last_vol}")
+                    else:
+                        parts.append(last_vol)
+            parts.append(e["content"])
+
+        separator = "\n\n---\n\n" if fmt == "md" else "\n\n\n"
+        output_text = separator.join(parts) + "\n"
+
+        newline = "\r\n" if crlf else "\n"
+        with open(target, "w", encoding="utf-8", newline=newline) as f:
+            f.write(output_text)
 
     return {
         "output": str(target),
@@ -392,14 +588,14 @@ def export_book(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="导出书籍正文为干净的 TXT（平台粘贴）或 Markdown 文件（零依赖）"
+        description="导出书籍正文为 TXT、Markdown、DOCX 或 EPUB 文件（零依赖）"
     )
     parser.add_argument("--book", required=True, help="书籍目录路径")
     parser.add_argument(
         "--format",
-        choices=("txt", "md"),
+        choices=("txt", "md", "docx", "epub"),
         default="txt",
-        help="导出格式：txt 或 md（默认 txt）",
+        help="导出格式：txt、md、docx 或 epub（默认 txt）",
     )
     parser.add_argument(
         "--output",
