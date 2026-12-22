@@ -151,7 +151,7 @@ python scripts/dashboard.py "书籍工程目录"
 
 默认仅绑定 `127.0.0.1`，可查看状态、章节、质量趋势、伏笔台账，并编辑 `.md/.txt/.json/.yaml/.yml/.toml/.ini` 文本文件。每次打开取得 SHA-256 revision，保存 / 删除校验同一 revision（冲突返回 `409 Conflict`），保存前写 `.文件名.dashboard-backup` 并经 `os.replace` 原子替换，删除移入 `追踪/.dashboard-trash/`。
 
-可用 `--host` 显式改为非回环地址，但 Dashboard 没有身份认证或 TLS，只应在可信隔离网络中临时使用。所有页面 / API 检查 Host，POST/DELETE 要求严格同源 Origin 和 `X-Dashboard-Token`；请求体上限 2 MiB，非法 UTF-8 或路径穿越返回 `400/03`。
+可用 `--host` 显式改为非回环地址，但 Dashboard 没有身份认证或 TLS，只应在可信隔离网络中临时使用。所有页面 / API 检查 Host，POST/DELETE 要求严格同源 Origin 和 `X-Dashboard-Token`；请求体上限 2 MiB，非法 UTF-8 或路径穿越返回 `400/403`。
 
 前端行为测试可用 `node scripts/tests/dashboard_frontend.test.js` 单独运行（Node 18+，无 npm 依赖）；`test_dashboard` 也会自动调用。
 
