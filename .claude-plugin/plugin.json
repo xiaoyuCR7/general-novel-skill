@@ -1,0 +1,20 @@
+{
+  "name": "general-novel-skill",
+  "version": "9.1.0",
+  "description": "面向中文网文与短篇小说的可恢复创作系统：42个可插拔题材、29个MCP tools、零依赖纯Python标准库。",
+  "author": {
+    "name": "Evan A. Xiong",
+    "url": "https://github.com/xiaoyuCR7"
+  },
+  "homepage": "https://github.com/xiaoyuCR7/general-novel-skill",
+  "repository": "https://github.com/xiaoyuCR7/general-novel-skill",
+  "license": "MIT",
+  "keywords": [
+    "novel",
+    "web-fiction",
+    "chinese",
+    "writing",
+    "creative-writing",
+    "mcp"
+  ]
+}
