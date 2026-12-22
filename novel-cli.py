@@ -157,7 +157,7 @@ def cmd_plot_suggest(args):
 def cmd_timeline(args):
     """章节时间线管理（build/check/viz/anchor/status）"""
     if len(args) < 1:
-        print("用法: novel-cli timeline <build|check|viz|anchor|status> <书名目录> [--chapter N] [--html]")
+        print("用法: novel-cli timeline <build|check/viz|anchor|status> <书名目录> [--chapter N] [--html]")
         return 1
     return run_script("timeline_manager", args)
 
@@ -281,7 +281,7 @@ def cmd_package(args):
 def show_help():
     """显示帮助"""
     print("""
-novel-cli — general-novel-skill 统一命令行入口 v9.1.0
+novel-cli — general-novel-skill 统一命令行入口 v9.5.0
 
 用法:
     python novel-cli.py <命令> [参数]
