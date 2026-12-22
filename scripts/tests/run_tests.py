@@ -68,6 +68,7 @@ TEST_MODULES = [
     "test_export_book",
     "test_skill_packager",
     "test_encoding_hygiene",
+    "test_rule_dedup_and_multihit",
 ]
 
 # 测试目录与 scripts 目录

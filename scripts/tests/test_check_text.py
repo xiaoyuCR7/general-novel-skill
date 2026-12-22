@@ -276,7 +276,7 @@ class TestBlockingPrecision(unittest.TestCase):
         def meta(line):
             return [h[3] for h in scan_blocking_patterns(["标题", line]) if h[1] == "meta-leak"]
         self.assertEqual(meta("他把鱼钩子甩进河里，又铺垫子坐下。"), [])
-        self.assertEqual(meta("这里要留个钩子，做好铺垫。"), ["留个钩子"])
+        self.assertEqual(meta("这里要留个钩子，做好铺垫。"), ["留个钩子", "做好铺垫"])
 
 
 class TestSecondGenerationAdvisories(unittest.TestCase):
