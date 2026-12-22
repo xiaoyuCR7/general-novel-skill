@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.8%2B%20stdlib-3776ab)](#安装)
 [![Genres](https://img.shields.io/badge/genres-42%20pluggable-059669)](references/genres/INDEX.md)
 [![MCP](https://img.shields.io/badge/MCP-29%20tools-7c3aed)](mcp_server/README.md)
-[![Tests](https://img.shields.io/badge/tests-1300%20cases-0f766e)](#测试套件scriptstests)
+[![Tests](https://img.shields.io/badge/tests-1306%20cases-0f766e)](#测试套件scriptstests)
 [![License](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
 
 English version: [README_EN.md](README_EN.md)（英文简介；skill 本体、参考文档与示例作品均为中文）
@@ -70,22 +70,6 @@ npx skills add xiaoyuCR7/general-novel-skill
 
 > 诚实边界：以上为小样本双盲基线，不替代真实读者留存数据和几十万字连载验证。
 
-## 它解决什么
-
-- **写着写着吃书**：每章是一次事务，正文与章节摘要、角色状态、伏笔台账、时间线、节奏配额一起提交，失败自动回滚；追踪表的每条变更都要附一段能在正文里逐字找到的原文。
-- **一股 AI 味，越改越干**：7 道闸口定位套路句式，按“这句有没有用”判断改不改；同时防住改过头的另一种腔调（碎句、一行一段、密集长段、身体反应与紧绷副词套词、叙述者替读者总结）。
-- **断更之后接不上**：一条命令说清写到第几章、欠什么账、下一章章纲在不在。
-- **大纲被悄悄改写**：章纲不锁定进不了写作流程；锁定后只增不改。
-
-## 短篇创作
-
-除长篇连载外，skill 也写**完整短篇**（4,000–30,000 字），面向知乎盐言、番茄短篇、七猫短篇。短篇走 [`references/workflow/short-story-loop.md`](references/workflow/short-story-loop.md) 的**五段式**（开头钩子 → 铺垫升级 → 矛盾爆发 → 反转 → 结算收尾）：
-
-- **先定情绪再动笔**：意难平 / 甜 / 虐 / 爽 / 恐，情绪与目标平台要匹配（如“虐”配番茄短篇容易投错胎）。
-- **人物求立不求全**：每人三个标签（核心欲望 + 行为特征 + 声音特征），不做长篇式小传。
-- **结尾句默认交付**：按 [`references/craft/short-story-ending.md`](references/craft/short-story-ending.md) 写点睛句（正文内，≤1 句）/ 彩蛋句 / 碎碎念；用动作收尾，不升华。
-- **平台适配按需加载**：字数区间与爽度基调按平台切换，不污染长篇主链。
-
 ## 交付与平台发文流程
 
 本仓库内置零依赖 TXT / Markdown 导出 CLI（`scripts/export_book.py` / `novel-cli.py export`；如需 `.epub` 请使用外部工具转换），成稿交付按下列已验证流程完成：
@@ -116,7 +100,7 @@ npx skills add xiaoyuCR7/general-novel-skill
 
 - 轻量意图路由、章意图契约、场景渲染、大纲不足时的 `outline_underfilled` 停止协议，以及正文与追踪的事务边界。
 - 本地 Dashboard 的路径隔离、revision 冲突保护、原子保存、备份和可恢复删除。
-- 49 个顶层 Python 脚本、132 份 reference（53 份 craft、31 份 workflow、42 张题材卡，含 4 张高频短篇赛道专卡）、29 个 MCP tool；测试收集数（1300）由 `skill.json` 与发布契约核对。平台不支持的符号链接测试可能跳过，运行器分别报告通过、失败与跳过。
+- 49 个顶层 Python 脚本、132 份 reference（53 份 craft、31 份 workflow、42 张题材卡，含 4 张高频短篇赛道专卡）、29 个 MCP tool；测试收集数（1306）由 `skill.json` 与发布契约核对。平台不支持的符号链接测试可能跳过，运行器分别报告通过、失败与跳过。
 - skill 契约、公开版本一致性、工作流闭环和关键文件事务均有确定性校验。
 - 限时场景的时间—行动闭环已验证：只使用合法时间来源，整体至少一项时间证据改变后续取舍、分工、顺序、风险判断或验收；主要耗时分支以授权动作中的过程进展、阻力变化或累计身体/环境反馈呈现窗口消耗。
 

@@ -69,6 +69,7 @@ TEST_MODULES = [
     "test_skill_packager",
     "test_encoding_hygiene",
     "test_rule_dedup_and_multihit",
+    "test_check_text_precision",
 ]
 
 # 测试目录与 scripts 目录
