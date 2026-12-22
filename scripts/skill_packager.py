@@ -64,6 +64,7 @@ MICRO_SKILLS = {
         "name": "大纲管理器",
         "description": "生成/锚定大纲，知识图谱与级联影响分析",
         "scripts": ["outline_anchor.py", "story_graph.py"],
+        "packages": ["story_graph_pkg"],
         "entry_script": "outline_anchor.py",
         "docs": ["references/workflow/outline-system.md", "references/craft/outline-safety.md"],
         "category": "outline",
