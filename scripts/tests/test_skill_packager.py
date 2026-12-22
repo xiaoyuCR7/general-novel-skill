@@ -121,5 +121,27 @@ class TestSkillPackager(unittest.TestCase):
             self.assertNotIn("ModuleNotFoundError", proc.stderr)
 
 
+
+    def test_generated_plugins_exclude_tests_and_pycache(self):
+        """打包生成的平台插件不得包含 scripts/tests/、__pycache__/、*.pyc 或 .pytest_cache/。"""
+        for platform in ("claude_skill", "cursor_skill", "trae_skill"):
+            with self.subTest(platform=platform), tempfile.TemporaryDirectory() as td:
+                plugin_dir = skill_packager.generate_plugin(
+                    platform, Path(td), REPO_ROOT
+                )
+                bad = []
+                for p in plugin_dir.rglob("*"):
+                    if any(part in {"__pycache__", ".pytest_cache"} for part in p.parts):
+                        bad.append(str(p.relative_to(plugin_dir)))
+                    elif p.suffix in {".pyc", ".pyo"}:
+                        bad.append(str(p.relative_to(plugin_dir)))
+                    elif "scripts" in p.parts and "tests" in p.parts:
+                        bad.append(str(p.relative_to(plugin_dir)))
+                self.assertEqual(
+                    bad,
+                    [],
+                    f"Plugin {platform} leaked test/cache files: {bad[:10]}",
+                )
+
 if __name__ == "__main__":
     unittest.main()
