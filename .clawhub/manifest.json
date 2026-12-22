@@ -1,0 +1,11 @@
+{
+  "name": "general-novel-skill",
+  "displayName": "General Novel Skill",
+  "version": "9.1.0",
+  "description": "Chinese long-form web fiction and short story writing agent skill (42 genres, 29 MCP tools, zero-dependency Python 3.8+).",
+  "author": "Evan A. Xiong",
+  "license": "MIT",
+  "repository": "https://github.com/xiaoyuCR7/general-novel-skill",
+  "entry": "SKILL.md",
+  "runtime": "python>=3.8"
+}
