@@ -2,6 +2,7 @@
 """scanners.py — 核心文本扫描器（禁词、抽象词、毒句式、段落习惯、密度、结构与台账）。"""
 
 import re
+from collections import Counter
 
 from .paragraphs import (
     _char_ngrams,
@@ -108,13 +109,27 @@ def scan_lines(lines, words, whitelist=None, style_exemptions=None):
         for pat, rule_id, label in TOXIC_PATTERNS:
             if is_style_exempt(i, line, rule_id, style_exemptions):
                 continue
-            m = pat.search(narration)
-            if m:
-                toxic_hits.append((i, rule_id, label, m.group(0), line.strip(), "blocking"))
-                continue
-            m2 = pat.search(line)
-            if m2:
-                toxic_hits.append((i, rule_id, label, m2.group(0), line.strip(), "advisory"))
+            narration_counts = Counter()
+            seen_narration_spans = set()
+            for m in pat.finditer(narration):
+                span = (m.start(), m.end())
+                if span in seen_narration_spans:
+                    continue
+                seen_narration_spans.add(span)
+                txt = m.group(0)
+                narration_counts[txt] += 1
+                toxic_hits.append((i, rule_id, label, txt, line.strip(), "blocking"))
+            seen_line_spans = set()
+            for m2 in pat.finditer(line):
+                span = (m2.start(), m2.end())
+                if span in seen_line_spans:
+                    continue
+                seen_line_spans.add(span)
+                txt = m2.group(0)
+                if narration_counts[txt] > 0:
+                    narration_counts[txt] -= 1
+                    continue
+                toxic_hits.append((i, rule_id, label, txt, line.strip(), "advisory"))
     return banned_hits, toxic_hits
 
 
@@ -151,18 +166,24 @@ def scan_blocking_patterns(lines, style_exemptions=None):
     hits = []
     for i, line in enumerate(lines, 1):
         narration = strip_dialogue(line)
+        seen_blocking_spans = set()
         for pat, rule_id, label in GATE_G_PATTERNS + REFUSAL_PATTERNS:
             if is_style_exempt(i, line, rule_id, style_exemptions):
                 continue
-            m = pat.search(narration)
-            if m:
-                hits.append((i, rule_id, label, m.group(0), line.strip()))
+            for m in pat.finditer(narration):
+                key = (rule_id, m.start(), m.end())
+                if key not in seen_blocking_spans:
+                    seen_blocking_spans.add(key)
+                    hits.append((i, rule_id, label, m.group(0), line.strip()))
         if is_title_line(i, line):
             continue
+        seen_meta_spans = set()
         for pat, rule_id, label in META_LEAK_PATTERNS:
-            m = pat.search(narration)
-            if m:
-                hits.append((i, rule_id, label, m.group(0), line.strip()))
+            for m in pat.finditer(narration):
+                key = (rule_id, m.start(), m.end())
+                if key not in seen_meta_spans:
+                    seen_meta_spans.add(key)
+                    hits.append((i, rule_id, label, m.group(0), line.strip()))
     return hits
 
 
@@ -170,10 +191,13 @@ def scan_trailer(text):
     """预告式收尾 / 章尾状态总结（文末窗口 blocking），返回 [(标签, 匹配串)]。"""
     tail = strip_dialogue(text[-160:])
     hits = []
+    seen_trailer_spans = set()
     for pat, rule_id, label in TRAILER_ENDING_PATTERNS + TRAILER_SUMMARY_PATTERNS:
-        m = pat.search(tail)
-        if m:
-            hits.append((label, m.group(0)))
+        for m in pat.finditer(tail):
+            key = (rule_id, m.start(), m.end())
+            if key not in seen_trailer_spans:
+                seen_trailer_spans.add(key)
+                hits.append((label, m.group(0)))
     return hits
 
 
