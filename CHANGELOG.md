@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## v9.5.0 (2026-12-22)
+
+- **UTF-8 编码与错误卫生（PR #18）**：补齐全部 72 处显式 `encoding="utf-8"` 调用，修复 `scripts/llm_writer.py` 静默异常吞没与错误响应解码，新增 AST 回归测试 `test_encoding_hygiene.py`（维护者：`Evan A. Xiong`）。
+- **打包器精简与规则去重（PR #19）**：`scripts/skill_packager.py` 排除 `scripts/tests/`、`__pycache__/`、`*.pyc` 与 `.pytest_cache/`；合并 `hooks.py` 与 `text_checks/rules.py` 的 5 个重叠规则 ID（单一事实来源）；修复 `scanners.py` 同行多命中检测（`pat.search` → `pat.finditer`），新增回归测试 `test_rule_dedup_and_multihit.py`。
+- **文本检查精度与中英混用引号检测（PR #20）**：细化 `no-only`（「没有 X，只有 Y」）严重度判定（抽象情绪对比保持 `blocking`，具象事实/感官对比降级为 `advisory`），升级 `gate_repair.py` 修复提示，新增中文正文英文直引号混用检测规则与 `test_check_text_precision.py`。
+- **长篇开篇钩子密度增强（PR #21）**：强化 `references/craft/genre-formulas.md` 及都市/悬疑/仙侠/科幻核心题材卡前 300 字商业钩子模板（「反常事件 + 即时损失/悬念 + 具象道具落点」），增强 `quality_score.py` 开篇冲突密度检测并新增 `test_opening_hook_density.py`。
+- **超大脚本模块化拆分（PR #22）**：将 `anti_resolution_guard.py`、`quality_score.py`、`story_graph.py` 拆分为内聚子包（单文件均 ≤ 25 KB）与薄 CLI 入口，保持 100% 向后兼容并同步 `skill_packager.py`。
+- **插件清单与零依赖 DOCX/EPUB 导出（PR #23）**：新增 `.claude-plugin/plugin.json` 与 `.clawhub/manifest.json`，`skill_packager.py` 打包 Claude 插件时包含 `.claude-plugin/`；`scripts/export_book.py` 新增纯标准库 `.docx`（OOXML）与 `.epub`（EPUB 3.0）导出格式及单元测试，同步 `tests_count` 至 `1312`。
+- **发布元数据同步（PR #24）**：统一 `config.py`、`skill.json`、`SKILL.md`、`README.md`、`README_EN.md`、`novel-cli.py`、`.claude-plugin/plugin.json`、`.clawhub/manifest.json`、`CHANGELOG.md` 与 `test_release_contract.py` 至 `v9.5.0`。
+
 ## v9.1.0 (2026-12-18)
 
 - **核心大脚本模块化拆分（阶段 2，#10 / #12 / #13 / #14 / #15）**：将 4 个超大单体脚本全部拆分为薄 CLI 入口 + 内聚子包（单文件均 ≤ 35 KB），保持 CLI 参数、stdout/stderr、退出码与 Python 导入完全向后兼容：
@@ -48,7 +58,7 @@
 - CI：Python 3.8/3.9 的任务固定到 `ubuntu-24.04`（`ubuntu-latest` 迁到 Ubuntu 26 后没有这两个版本的构建）；矩阵加入 3.13、3.14；Actions 升到 Node 24 版本。
 - 移除 `.claude-plugin/` 与 `commands/`（安装介绍已删除，不再维护插件分发）。
 - `ranking_crawler.py`：已缓存的完整榜单可直接回答 top N 请求，不再重复抓取；其单元测试禁止访问真实网络（此前 6 个对比用例因缓存键不一致每次都会真的请求三个站点，本机全套测试因此要 7–12 分钟，现约 80 秒）。
-- CI 修复：MCP 测试在未安装可选依赖时跳过而不是导入失败；测试运行器把临时目录解析为真实路径（Windows 短路径、macOS `/var` 链接）；工作流统一 UTF-8 并移除已下线的 runner 镜像。
+- CI 修复：MCP 测试在未安装可选依赖时跳过而不是导入失败；测试运行器把临时目录解析为真实路径（Windows 短路径、macOS `/var`链接）；工作流统一 UTF-8 并移除已下线的 runner 镜像。
 - 时间线按行加载：写章上下文只取时间锚点、最近 10 章、约定列未了结的行和章纲以「第N章」点名的旧行，活跃部分不再随章数增长；新增 `timeline_manager.py archive` 生成卷末归档候选（只读，未了结的约定保留为硬约束并列出待作者确认）。
 - `rhythm_guard.py --plan-dir`：按章号顺序预检一批未写章纲的节奏声明，交付前发现彼此的冷却冲突；已写入章纲的批次衔接复核。
 - 时间线检查：同一天内写明不同钟点的章节不再被提示为分支冲突。
@@ -142,7 +152,7 @@
 
 ### 工程与验证
 
-- 默认 runner 纳入事务、Dashboard、契约、恢复、风格豁免与工作流闭环回归；测试收集数由 `skill.json` 与发布契约自动核对。
+- 默认 runner 纳入事务、Dashboard、契约、恢复、风格豁免与工作流闭环回归；测试收集数由 `skill.json` 与发布契约核对。
 - skill 契约、公开版本同步、完整测试和多版本语法检查进入 CI/发布流水线。
 
 ---
@@ -198,7 +208,7 @@
 
 ---
 
-## v6.7.0 (2026-08-09)
+## v6.7.0 (2026-08-10)
 
 ### 长篇单章字数联网核验修正（数据校正）
 联网核验 2025-2026 主流平台单章字数现实，修正 skill 内陈旧/不合理的单章字数约束：
