@@ -7,7 +7,7 @@
 [![Python](https://img.shields.io/badge/Python-3.8%2B%20stdlib-3776ab)](#安装)
 [![Genres](https://img.shields.io/badge/genres-42%20pluggable-059669)](references/genres/INDEX.md)
 [![MCP](https://img.shields.io/badge/MCP-29%20tools-7c3aed)](mcp_server/README.md)
-[![Tests](https://img.shields.io/badge/tests-1300%20cases-0f766e)](#测试套件scriptstests)
+[![Tests](https://img.shields.io/badge/tests-1306%20cases-0f766e)](#测试套件scriptstests)
 [![License](https://img.shields.io/badge/license-MIT-64748b)](LICENSE)
 
 English version: [README_EN.md](README_EN.md)（英文简介；skill 本体、参考文档与示例作品均为中文）
@@ -116,7 +116,7 @@ npx skills add xiaoyuCR7/general-novel-skill
 
 - 轻量意图路由、章意图契约、场景渲染、大纲不足时的 `outline_underfilled` 停止协议，以及正文与追踪的事务边界。
 - 本地 Dashboard 的路径隔离、revision 冲突保护、原子保存、备份和可恢复删除。
-- 49 个顶层 Python 脚本、132 份 reference（53 份 craft、31 份 workflow、42 张题材卡，含 4 张高频短篇赛道专卡）、29 个 MCP tool；测试收集数（1300）由 `skill.json` 与发布契约核对。平台不支持的符号链接测试可能跳过，运行器分别报告通过、失败与跳过。
+- 49 个顶层 Python 脚本、132 份 reference（53 份 craft、31 份 workflow、42 张题材卡，含 4 张高频短篇赛道专卡）、29 个 MCP tool；测试收集数（1306）由 `skill.json` 与发布契约核对。平台不支持的符号链接测试可能跳过，运行器分别报告通过、失败与跳过。
 - skill 契约、公开版本一致性、工作流闭环和关键文件事务均有确定性校验。
 - 限时场景的时间—行动闭环已验证：只使用合法时间来源，整体至少一项时间证据改变后续取舍、分工、顺序、风险判断或验收；主要耗时分支以授权动作中的过程进展、阻力变化或累计身体/环境反馈呈现窗口消耗。
 

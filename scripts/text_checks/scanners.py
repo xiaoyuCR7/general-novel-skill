@@ -76,7 +76,9 @@ from .rules import (
     TENSION_ADVERB_MIN_HITS,
     TENSION_ADVERB_PATTERN,
     TENSION_ADVERB_PER_KILO,
+    EN_STRAIGHT_QUOTE_RE,
     TOXIC_PATTERNS,
+    classify_no_only_severity,
     TRAILER_ENDING_PATTERNS,
     TRAILER_SUMMARY_PATTERNS,
     _ABSTRACT_WORD_RE,
@@ -118,7 +120,12 @@ def scan_lines(lines, words, whitelist=None, style_exemptions=None):
                 seen_narration_spans.add(span)
                 txt = m.group(0)
                 narration_counts[txt] += 1
-                toxic_hits.append((i, rule_id, label, txt, line.strip(), "blocking"))
+                sev = (
+                    classify_no_only_severity(narration, m.start(), m.end())
+                    if rule_id == "no-only"
+                    else "blocking"
+                )
+                toxic_hits.append((i, rule_id, label, txt, line.strip(), sev))
             seen_line_spans = set()
             for m2 in pat.finditer(line):
                 span = (m2.start(), m2.end())
@@ -548,6 +555,21 @@ def scan_structure(text, max_avg_para=52.0, plain_text=False):
             "markdown-residue",
             "正文残留 Markdown 标记",
             f"命中 {len(md_hits)} 处（如第{md_hits[0][0]}行：{md_hits[0][1]}）；纯文本交付可用 normalize_punct.py --strip-markdown 清理",
+        ))
+
+    # 英文直引号混入中文正文（advisory）
+    sq_hits = []
+    for idx, ln in enumerate(raw_lines, 1):
+        for m in EN_STRAIGHT_QUOTE_RE.finditer(ln):
+            sq_hits.append((idx, m.group(0)))
+    if sq_hits:
+        preview = sq_hits[0][1]
+        if len(preview) > 24:
+            preview = preview[:21] + "..."
+        hits.append((
+            "en-straight-quote",
+            "英文直引号混入中文正文（建议改为中文弯引号“”或「」）",
+            f"命中 {len(sq_hits)} 处（如第{sq_hits[0][0]}行：{preview}）",
         ))
 
     # 结尾截断
