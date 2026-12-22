@@ -181,7 +181,7 @@ def cmd_beat(args):
 
 
 def cmd_export(args):
-    """导出正文为 TXT 或 Markdown"""
+    """导出正文为 TXT、Markdown、DOCX 或 EPUB"""
     return run_script("export_book", args)
 
 
@@ -335,7 +335,7 @@ novel-cli — general-novel-skill 统一命令行入口 v9.1.0
     gate-repair   门禁修复计划
                     novel-cli gate-repair "书名目录" --chapter 5
 
-    export        导出正文为 TXT 或 Markdown
+    export        导出正文为 TXT、MD、DOCX 或 EPUB
                     novel-cli export --book "书名目录" --format txt --toc
 
     normalize     标点归一化
@@ -437,7 +437,7 @@ COMMANDS = {
     "beat": cmd_beat,
     "gate-repair": cmd_gate_repair,
     "normalize": cmd_normalize,
-    "export": cmd_export,      # 导出 TXT/MD
+    "export": cmd_export,      # 导出 TXT/MD/DOCX/EPUB
     "validate": cmd_validate,
     "package": cmd_package,     # 微Skill打包
     "mcp": cmd_mcp,

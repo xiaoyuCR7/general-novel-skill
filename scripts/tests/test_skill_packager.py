@@ -143,5 +143,17 @@ class TestSkillPackager(unittest.TestCase):
                     f"Plugin {platform} leaked test/cache files: {bad[:10]}",
                 )
 
+    def test_claude_skill_includes_plugin_manifest(self):
+        """Claude Skill 打包产物必须包含有效的 .claude-plugin/plugin.json。"""
+        import json
+
+        with tempfile.TemporaryDirectory() as td:
+            plugin_dir = skill_packager.generate_plugin("claude_skill", Path(td), REPO_ROOT)
+            manifest_path = plugin_dir / ".claude-plugin" / "plugin.json"
+            self.assertTrue(manifest_path.exists(), f"Missing {manifest_path}")
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(data.get("name"), "general-novel-skill")
+            self.assertEqual((data.get("author") or {}).get("name"), "Evan A. Xiong")
+
 if __name__ == "__main__":
     unittest.main()

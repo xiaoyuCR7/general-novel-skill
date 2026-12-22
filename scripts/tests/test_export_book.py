@@ -211,5 +211,84 @@ class TestExportBook(unittest.TestCase):
             self.assertIn("第1章 标题", out_file.read_text(encoding="utf-8"))
 
 
+    def test_export_docx_structure_and_content(self):
+        import xml.etree.ElementTree as ET
+        import zipfile
+
+        with tempfile.TemporaryDirectory() as td:
+            book = self._make_book(Path(td), name="docx_book")
+            (book / "正文" / "第一卷").mkdir(parents=True, exist_ok=True)
+            (book / "正文" / "第一卷" / "第001章.md").write_text(
+                "# 第1章 开端\n\n第一段 <测试> & 内容。\n\n第二段。", encoding="utf-8"
+            )
+            out = Path(td) / "out.docx"
+            res = export_book.export_book(book, fmt="docx", output_path=out, include_toc=True)
+            self.assertEqual(res["format"], "docx")
+            self.assertEqual(res["chapters"], 1)
+            self.assertTrue(out.exists())
+            with zipfile.ZipFile(out, "r") as zf:
+                names = set(zf.namelist())
+                for req in ("[Content_Types].xml", "_rels/.rels", "word/document.xml", "word/styles.xml"):
+                    self.assertIn(req, names)
+                    ET.fromstring(zf.read(req))
+                doc_xml = zf.read("word/document.xml").decode("utf-8")
+                self.assertIn("docx_book", doc_xml)
+                self.assertIn("第一卷", doc_xml)
+                self.assertIn("第1章 开端", doc_xml)
+                self.assertIn("第一段 &lt;测试&gt; &amp; 内容。", doc_xml)
+
+    def test_export_epub_structure_and_content(self):
+        import xml.etree.ElementTree as ET
+        import zipfile
+
+        with tempfile.TemporaryDirectory() as td:
+            book = self._make_book(Path(td), name="epub_book")
+            (book / "正文" / "第001章.md").write_text(
+                "# 第1章 雾起\n\n夜色很沉。\n\n灯亮了。", encoding="utf-8"
+            )
+            out = Path(td) / "out.epub"
+            res = export_book.export_book(book, fmt="epub", output_path=out, include_toc=True)
+            self.assertEqual(res["format"], "epub")
+            self.assertEqual(res["chapters"], 1)
+            self.assertTrue(out.exists())
+            with zipfile.ZipFile(out, "r") as zf:
+                infos = zf.infolist()
+                self.assertEqual(infos[0].filename, "mimetype")
+                self.assertEqual(infos[0].compress_type, zipfile.ZIP_STORED)
+                self.assertEqual(zf.read("mimetype"), b"application/epub+zip")
+                names = set(zf.namelist())
+                for req in ("META-INF/container.xml", "OEBPS/content.opf", "OEBPS/nav.xhtml", "OEBPS/chap_001.xhtml"):
+                    self.assertIn(req, names)
+                    ET.fromstring(zf.read(req))
+                chap_xml = zf.read("OEBPS/chap_001.xhtml").decode("utf-8")
+                self.assertIn("第1章 雾起", chap_xml)
+                self.assertIn("夜色很沉。", chap_xml)
+
+    def test_novel_cli_export_docx_and_epub(self):
+        with tempfile.TemporaryDirectory() as td:
+            book = self._make_book(Path(td), name="cli_rich")
+            (book / "正文" / "第001章.md").write_text("第1章 标题\n\n正文。", encoding="utf-8")
+            for fmt in ("docx", "epub"):
+                out_file = Path(td) / f"cli_out.{fmt}"
+                proc = subprocess.run(
+                    [
+                        sys.executable,
+                        str(REPO_ROOT / "novel-cli.py"),
+                        "export",
+                        "--book",
+                        str(book),
+                        "--format",
+                        fmt,
+                        "--toc",
+                        "--output",
+                        str(out_file),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                )
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                self.assertTrue(out_file.exists())
+
 if __name__ == "__main__":
     unittest.main()
