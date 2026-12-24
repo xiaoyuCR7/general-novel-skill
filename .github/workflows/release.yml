@@ -9,11 +9,16 @@ on:
 permissions:
   contents: write
 
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: "utf-8"
+
 jobs:
   # 版本验证
   version-check:
     name: 版本号一致性验证
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v6
 
@@ -35,6 +40,7 @@ jobs:
   full-test:
     name: 发布前完整测试
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: version-check
     steps:
       - uses: actions/checkout@v6
@@ -47,19 +53,13 @@ jobs:
         run: python scripts/tests/run_tests.py
 
       - name: 验证 Skill 契约
-        env:
-          PYTHONUTF8: "1"
         run: python scripts/skill_contract.py .
-
-      - name: 验证公开版本号一致
-        env:
-          PYTHONUTF8: "1"
-        run: python scripts/version_sync.py --check
 
   # 创建发布
   create-release:
     name: 创建 GitHub Release
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     needs: full-test
     steps:
       - uses: actions/checkout@v6

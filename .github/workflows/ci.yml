@@ -10,9 +10,12 @@ on:
       - 'SKILL.md'
       - 'skill.json'
       - 'README.md'
+      - 'README_EN.md'
       - 'CHANGELOG.md'
       - 'references/**'
       - 'assets/**'
+      - '.claude-plugin/**'
+      - '.clawhub/**'
       - '.github/workflows/**'
   pull_request:
     branches: [main, master]
@@ -23,139 +26,46 @@ on:
       - 'SKILL.md'
       - 'skill.json'
       - 'README.md'
+      - 'README_EN.md'
       - 'CHANGELOG.md'
       - 'references/**'
       - 'assets/**'
+      - '.claude-plugin/**'
+      - '.clawhub/**'
       - '.github/workflows/**'
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   PYTHONUTF8: "1"
   PYTHONIOENCODING: "utf-8"
 
 jobs:
-  # Job 1: 编译与语法检查
-  compile-check:
-    name: 编译与语法检查
-    # 固定 24.04：ubuntu-latest 迁到 Ubuntu 26 后没有 Python 3.8/3.9 的构建
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    strategy:
-      matrix:
-        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: 设置 Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v6
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: 编译所有 Python 脚本（语法检查）
-        run: |
-          set -e
-          find . -name "*.py" -not -path "./__pycache__/*" -not -path "*/__pycache__/*" | while read f; do
-            python -m py_compile "$f"
-          done
-          echo "✓ 所有 Python 脚本编译通过"
-
-      - name: 检查脚本 shebang 与可执行权限
-        run: |
-          # 检查 CLI 入口是否有正确的 shebang
-          head -n 1 novel-cli.py | grep -q '^#!/usr/bin/env python' && echo "✓ novel-cli.py shebang 正确"
-          head -n 1 scripts/tests/run_tests.py | grep -q '^#!/usr/bin/env python' && echo "✓ run_tests.py shebang 正确"
-
-  # Job 2: 单元测试
-  unit-tests:
-    name: 单元测试（${{ matrix.python-version }}）
-    # 固定 24.04：ubuntu-latest 迁到 Ubuntu 26 后没有 Python 3.8/3.9 的构建
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    needs: compile-check
-    strategy:
-      matrix:
-        python-version: ['3.8', '3.9', '3.10', '3.11', '3.12', '3.13', '3.14']
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: 设置 Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v6
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: 安装 MCP server 可选依赖（Python 3.10+）
-        if: matrix.python-version != '3.8' && matrix.python-version != '3.9'
-        run: python -m pip install -r mcp_server/requirements.txt
-
-      - name: 运行单元测试套件
-        run: |
-          set -o pipefail
-          cd "$GITHUB_WORKSPACE"
-          python scripts/tests/run_tests.py | tee "${{ runner.temp }}/test-output.log"
-
-      - name: Skill contract audit
-        env:
-          PYTHONUTF8: "1"
-        run: python scripts/skill_contract.py .
-
-      - name: Version synchronization
-        env:
-          PYTHONUTF8: "1"
-        run: python scripts/version_sync.py --check
-
-      - name: 上传测试结果（失败时）
-        if: failure()
-        uses: actions/upload-artifact@v6
-        with:
-          name: test-failures-py${{ matrix.python-version }}
-          path: ${{ runner.temp }}/test-output.log
-          retention-days: 7
-
-  # Job 3: 静态代码质量检查
-  static-quality:
-    name: 静态代码质量检查
+  checks:
+    name: 静态与文档契约检查
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: compile-check
     steps:
       - uses: actions/checkout@v6
 
-      - name: 设置 Python 3.10
+      - name: 设置 Python 3.12
         uses: actions/setup-python@v6
         with:
-          python-version: '3.10'
+          python-version: '3.12'
 
-      - name: 代码行数统计
+      - name: 检查脚本 shebang
         run: |
-          echo "=== 代码规模统计 ==="
-          find scripts -name "*.py" | xargs wc -l | tail -n 1
-          echo ""
-          echo "=== 各脚本行数（Top 10）==="
-          find scripts -name "*.py" -exec wc -l {} + | sort -rn | head -n 11
-
-      - name: 检查 TODO/FIXME 遗留项
-        run: |
-          echo "=== TODO/FIXME 检查 ==="
-          count=$(grep -rn "TODO\|FIXME\|XXX\|HACK" scripts/ --include="*.py" | wc -l)
-          echo "发现 $count 个待办项"
-          if [ "$count" -gt 0 ]; then
-            grep -rn "TODO\|FIXME\|XXX\|HACK" scripts/ --include="*.py" | head -n 20
-          fi
-
-      - name: 检查 print 调试语句（非测试文件）
-        run: |
-          echo "=== 调试 print 检查 ==="
-          count=$(grep -rn 'print(' scripts/ --include="*.py" | grep -v test_ | grep -v run_tests.py | grep -v '#.*print(' | wc -l)
-          echo "发现 $count 个 print 语句（非测试文件）"
-          if [ "$count" -gt 0 ]; then
-            grep -rn 'print(' scripts/ --include="*.py" | grep -v test_ | grep -v run_tests.py | grep -v '#.*print(' | head -n 20
-          fi
+          head -n 1 novel-cli.py | grep -q '^#!/usr/bin/env python'
+          head -n 1 scripts/tests/run_tests.py | grep -q '^#!/usr/bin/env python'
 
       - name: 检查硬编码路径
         run: |
-          echo "=== 硬编码路径检查 ==="
           hits=$(grep -rn '/tmp/' scripts/ --include="*.py" | grep -v test_ | grep -v '#.*/tmp/' || true)
           if [ -n "$hits" ]; then
             echo "$hits"
@@ -163,28 +73,11 @@ jobs:
           fi
           echo "✓ 未发现硬编码 /tmp/ 路径"
 
-  # Job 4: SKILL.md 文档完整性检查
-  doc-check:
-    name: 文档完整性检查
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: 检查 SKILL.md 契约
-        env:
-          PYTHONUTF8: "1"
+      - name: Skill contract audit
         run: python scripts/skill_contract.py .
 
-      - name: 检查参考文档索引完整性
-        run: |
-          echo "=== 参考文档统计 ==="
-          echo "工艺文档: $(ls references/craft/*.md | wc -l) 篇"
-          echo "题材文档: $(ls references/genres/*.md | wc -l) 篇"
-          echo "工作流文档: $(ls references/workflow/*.md | wc -l) 篇"
-          echo "平台文档: $(ls references/platforms/*.md | wc -l) 篇"
-          echo "模板文件: $(ls assets/templates/*.md | wc -l) 个"
-          echo "Agent 定义: $(ls assets/agents/*.md | wc -l) 个"
+      - name: Version synchronization
+        run: python scripts/version_sync.py --check
 
       - name: 检查题材卡索引一致性
         run: |
@@ -204,3 +97,49 @@ jobs:
               sys.exit(1)
           print("✓ 所有题材卡均已登记在 INDEX.md")
           PY
+
+  test:
+    name: 单元测试（${{ matrix.label }}）
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # 固定 24.04：ubuntu-latest 迁到 Ubuntu 26 后没有 Python 3.8 构建
+          - os: ubuntu-24.04
+            python-version: '3.8'
+            label: 'Ubuntu / Py 3.8'
+            install-mcp: false
+          - os: ubuntu-latest
+            python-version: '3.12'
+            label: 'Ubuntu / Py 3.12'
+            install-mcp: true
+          - os: ubuntu-latest
+            python-version: '3.14'
+            label: 'Ubuntu / Py 3.14'
+            install-mcp: false
+          - os: windows-latest
+            python-version: '3.12'
+            label: 'Windows / Py 3.12'
+            install-mcp: false
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: 设置 Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: 安装 MCP server 可选依赖
+        if: matrix.install-mcp
+        run: python -m pip install -r mcp_server/requirements.txt
+
+      - name: 编译检查
+        run: python -m compileall -q .
+
+      - name: 运行单元测试套件
+        run: python scripts/tests/run_tests.py
+
+      - name: CLI 冒烟测试
+        run: python -c "import subprocess, sys; [subprocess.run([sys.executable, s, '--help'], check=True, stdout=subprocess.DEVNULL) for s in ('novel-cli.py', 'scripts/check_text.py', 'scripts/init_book.py')]"
