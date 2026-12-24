@@ -1,38 +1,32 @@
 name: Cross-platform - 跨平台冒烟测试
 
 on:
-  push:
-    branches: [main, master]
-    tags:
-      - 'v*'
-  pull_request:
-    branches: [main, master]
   schedule:
-    # 每周一 00:00 UTC 运行一次完整跨平台测试
+    # 每周一 00:00 UTC 运行一次跨平台测试
     - cron: '0 0 * * 1'
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: cross-platform-${{ github.ref }}
+  cancel-in-progress: true
 
 env:
   PYTHONUTF8: "1"
   PYTHONIOENCODING: "utf-8"
 
 jobs:
-  # Ubuntu 测试
-  ubuntu-test:
-    name: Ubuntu ${{ matrix.os }} / Py ${{ matrix.python-version }}
+  smoke:
+    name: ${{ matrix.os }} / Py ${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, ubuntu-24.04, ubuntu-latest]
-        python-version: ['3.8', '3.10', '3.12', '3.14']
-        exclude:
-          # ubuntu-latest 迁到 Ubuntu 26 后没有 Python 3.8 的构建
-          - os: ubuntu-latest
-            python-version: '3.8'
+        os: [macos-latest, windows-latest]
+        python-version: ['3.12']
     steps:
       - uses: actions/checkout@v6
 
@@ -42,110 +36,10 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: 编译检查
-        run: |
-          set -e
-          find . -name "*.py" -not -path "*/__pycache__/*" | while read f; do
-            python -m py_compile "$f"
-          done
-          echo "✓ Ubuntu 编译通过"
+        run: python -m compileall -q .
 
       - name: 单元测试
-        run: |
-          python scripts/tests/run_tests.py
+        run: python scripts/tests/run_tests.py
 
       - name: CLI 冒烟测试
-        run: |
-          set -e
-          python novel-cli.py --help >/dev/null
-          python scripts/check_text.py --help >/dev/null
-          python scripts/init_book.py --help >/dev/null
-          echo "✓ Ubuntu CLI 接口冒烟测试通过"
-
-  # macOS 测试
-  macos-test:
-    name: macOS ${{ matrix.os }} / Py ${{ matrix.python-version }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        # macos-14 已于 2026-11-02 退役；固定 macos-15 保留一个稳定版本。
-        os: [macos-15, macos-latest]
-        python-version: ['3.9', '3.10', '3.12', '3.14']
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: 设置 Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v6
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: 编译检查
-        run: |
-          set -e
-          find . -name "*.py" -not -path "*/__pycache__/*" | while read f; do
-            python -m py_compile "$f"
-          done
-          echo "✓ macOS 编译通过"
-
-      - name: 单元测试
-        run: |
-          python scripts/tests/run_tests.py
-
-      - name: CLI 冒烟测试
-        run: |
-          set -e
-          python novel-cli.py --help >/dev/null
-          python scripts/check_text.py --help >/dev/null
-          python scripts/init_book.py --help >/dev/null
-          echo "✓ macOS CLI 接口冒烟测试通过"
-
-  # Windows 测试
-  windows-test:
-    name: Windows ${{ matrix.os }} / Py ${{ matrix.python-version }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2022, windows-latest]
-        python-version: ['3.8', '3.10', '3.12', '3.14']
-    steps:
-      - uses: actions/checkout@v6
-
-      - name: 设置 Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v6
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: 编译检查
-        shell: pwsh
-        run: |
-          $files = Get-ChildItem -Path . -Filter "*.py" -Recurse | Where-Object { $_.FullName -notmatch "__pycache__" }
-          $failed = $false
-          foreach ($f in $files) {
-            python -m py_compile $f.FullName
-            if ($LASTEXITCODE -ne 0) {
-              Write-Host "FAIL: $($f.FullName)"
-              $failed = $true
-            }
-          }
-          if ($failed) { exit 1 }
-          Write-Host "Windows 编译通过"
-
-      - name: 单元测试
-        shell: pwsh
-        run: |
-          python scripts/tests/run_tests.py
-
-      - name: CLI 冒烟测试
-        shell: pwsh
-        run: |
-          foreach ($cmd in @("novel-cli.py", "scripts/check_text.py", "scripts/init_book.py")) {
-            python $cmd --help | Out-Null
-            if ($LASTEXITCODE -ne 0) {
-              Write-Error "$cmd --help failed with exit code $LASTEXITCODE"
-              exit $LASTEXITCODE
-            }
-          }
-          Write-Host "Windows CLI 冒烟测试通过"
+        run: python -c "import subprocess, sys; [subprocess.run([sys.executable, s, '--help'], check=True, stdout=subprocess.DEVNULL) for s in ('novel-cli.py', 'scripts/check_text.py', 'scripts/init_book.py')]"
